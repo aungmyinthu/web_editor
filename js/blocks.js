@@ -1,0 +1,594 @@
+/* ==========================================================================
+   beStudio Pro: Categorized Authoring Tools Library (6 Categories, 26 Blocks)
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const BS = (window.BeStudio = window.BeStudio || {});
+
+  function secWrap(label, type, inner, extraClass = "", tag = "section") {
+    const id = BS.uid("sec");
+    const cls = extraClass ? `bs-section ${extraClass}` : "bs-section";
+    return `<${tag} class="${cls}" data-sec-id="${id}" data-sec-type="${type}" data-sec-label="${BS.esc(label)}">${inner}</${tag}>`;
+  }
+
+  function placeholderSvg(title = "Editorial frame", accent = "#71717a") {
+    return `<svg viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${BS.esc(title)}">
+      <rect width="800" height="450" fill="currentColor" fill-opacity="0.04"/>
+      <path d="M0 320L210 190L390 295L580 140L800 265V450H0V320Z" fill="currentColor" fill-opacity="0.08"/>
+      <circle cx="620" cy="115" r="34" stroke="${accent}" stroke-opacity="0.45" stroke-width="1.5"/>
+      <rect x="44" y="44" width="160" height="10" rx="5" fill="currentColor" fill-opacity="0.18"/>
+      <rect x="44" y="66" width="108" height="8" rx="4" fill="currentColor" fill-opacity="0.1"/>
+    </svg>`;
+  }
+
+  BS.placeholderSvg = placeholderSvg;
+
+  BS.TOOL_CATEGORIES = [
+    {
+      id: "layout",
+      name: "Layout & structure",
+      items: [
+        {
+          id: "navbar",
+          name: "Navigation bar",
+          desc: "Sticky header with brand, links, and primary pill",
+          create: () => secWrap("Navigation bar", "navbar", `
+            <div class="bs-inner bs-nav-row">
+              <a href="#top" class="bs-brand" contenteditable="true">Meridian</a>
+              <div class="bs-nav-links">
+                <a href="#features" contenteditable="true">Product</a>
+                <a href="#pricing" contenteditable="true">Pricing</a>
+                <a href="#faq" contenteditable="true">Questions</a>
+                <a href="#contact" class="bs-btn bs-btn-primary" contenteditable="true" data-magnetic="0.2">Start free</a>
+              </div>
+            </div>
+          `, "bs-nav", "header")
+        },
+        {
+          id: "container",
+          name: "Container / section",
+          desc: "Configurable max-width band with clean rhythm",
+          create: () => secWrap("Container section", "container", `
+            <div class="bs-inner w-900">
+              <h2 contenteditable="true">Focused section container</h2>
+              <p contenteditable="true">Adjust max-width, vertical padding, and background surface role in the inspector panel to match your layout cadence.</p>
+            </div>
+          `)
+        },
+        {
+          id: "split",
+          name: "Multi-column split",
+          desc: "Asymmetric 60/40 or 50/50 editorial column split",
+          create: () => secWrap("Multi-column split", "split", `
+            <div class="bs-inner bs-split bs-split-60-40">
+              <div>
+                <h2 contenteditable="true">Structured rhythm without clutter</h2>
+                <p contenteditable="true">Use balanced two-column splits to pair narrative explanation with visual clarity, code examples, or technical specifications.</p>
+                <div class="bs-actions">
+                  <a href="#learn" class="bs-btn" contenteditable="true">Explore architecture</a>
+                </div>
+              </div>
+              <div class="bs-media-box">${placeholderSvg("Split column visual")}</div>
+            </div>
+          `)
+        },
+        {
+          id: "divider",
+          name: "Spacer & hairline divider",
+          desc: "Explicit vertical rhythm spacer with subtle 1px rule",
+          create: () => secWrap("Spacer & divider", "divider", `
+            <div class="bs-inner" style="padding: 12px 0;">
+              <hr style="border:none;border-top:1px solid var(--c-border);margin:0;">
+            </div>
+          `, "", "div")
+        },
+        {
+          id: "footer",
+          name: "Footer",
+          desc: "Multi-column sitemap, colophon, and links",
+          create: () => secWrap("Footer", "footer", `
+            <div class="bs-inner bs-footer-grid">
+              <div>
+                <div class="bs-brand" contenteditable="true">Meridian</div>
+                <p style="margin-top:10px;font-size:14px;" contenteditable="true">Crafted systems for teams that value calm, durable software.</p>
+              </div>
+              <div>
+                <h3 style="font-size:14px;margin-bottom:10px;" contenteditable="true">Product</h3>
+                <ul class="bs-footer-links">
+                  <li><a href="#features" contenteditable="true">Overview</a></li>
+                  <li><a href="#pricing" contenteditable="true">Pricing</a></li>
+                  <li><a href="#changelog" contenteditable="true">Changelog</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3 style="font-size:14px;margin-bottom:10px;" contenteditable="true">Company</h3>
+                <ul class="bs-footer-links">
+                  <li><a href="#about" contenteditable="true">Journal</a></li>
+                  <li><a href="#studio" contenteditable="true">Studio</a></li>
+                  <li><a href="#contact" contenteditable="true">Contact</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3 style="font-size:14px;margin-bottom:10px;" contenteditable="true">Legal</h3>
+                <ul class="bs-footer-links">
+                  <li><a href="#privacy" contenteditable="true">Privacy</a></li>
+                  <li><a href="#terms" contenteditable="true">Terms</a></li>
+                </ul>
+              </div>
+            </div>
+          `, "bs-footer", "footer")
+        }
+      ]
+    },
+    {
+      id: "editorial",
+      name: "Content & editorial",
+      items: [
+        {
+          id: "hero",
+          name: "Hero stage",
+          desc: "Editorial headline, subtitle, dual actions, and media frame",
+          create: () => secWrap("Hero stage", "hero", `
+            <div class="bs-inner w-900" style="text-align:center;">
+              <div class="bs-pill"><span class="bs-pill-dot"></span><span contenteditable="true">Release 3.2 now available</span></div>
+              <h1 contenteditable="true">Software shaped with quiet precision</h1>
+              <p style="max-width:56ch;margin:0 auto;" contenteditable="true">Design, inspect, and publish standalone sites using semantic HTML and clean CSS tokens with zero framework overhead.</p>
+              <div class="bs-actions" style="justify-content:center;">
+                <a href="#start" class="bs-btn bs-btn-primary" contenteditable="true" data-magnetic="0.22">Start building</a>
+                <a href="#docs" class="bs-btn" contenteditable="true">Read documentation</a>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "essay",
+          name: "Rich article / essay",
+          desc: "Long-form 65ch reading column with semantic structure",
+          create: () => secWrap("Editorial essay", "essay", `
+            <div class="bs-inner bs-essay">
+              <h2 contenteditable="true">Notes on durable interface craft</h2>
+              <p contenteditable="true">Good typography does the heavy lifting before a single decorative element enters the frame. When line length sits between 55 and 68 characters, readers move effortlessly from paragraph to paragraph.</p>
+              <p contenteditable="true">Select any text inside this essay to open the floating formatting toolbar. Convert blocks, add links, insert inline code, or refine measure and OpenType numerals in the format panel.</p>
+            </div>
+          `, "", "article")
+        },
+        {
+          id: "quote",
+          name: "Pull quote / testimonial",
+          desc: "Display quote with attribution and role",
+          create: () => secWrap("Pull quote", "quote", `
+            <div class="bs-inner w-900">
+              <blockquote class="bs-quote-block" style="margin:0;">
+                <p class="bs-quote-text" contenteditable="true">"Moving our marketing pages to semantic HTML cut load time in half and gave designers direct ownership of spacing and typography."</p>
+                <footer style="font-size:14px;color:var(--c-text-muted);" contenteditable="true">Hannah Sato, Principal Designer at Northline</footer>
+              </blockquote>
+            </div>
+          `)
+        },
+        {
+          id: "faq",
+          name: "Accordion / FAQ",
+          desc: "Accessible expandable details list",
+          create: () => secWrap("Accordion FAQ", "faq", `
+            <div class="bs-inner w-900">
+              <h2 contenteditable="true">Frequently asked questions</h2>
+              <div class="bs-faq-list" data-interactive="faq">
+                <details class="bs-faq-item" open>
+                  <summary contenteditable="true">Does the exported site require a build step?</summary>
+                  <div class="bs-faq-body" contenteditable="true">No. Both standalone HTML and structured ZIP exports ship pure HTML, CSS, and vanilla JavaScript ready for any static host.</div>
+                </details>
+                <details class="bs-faq-item">
+                  <summary contenteditable="true">Can I customize design tokens after export?</summary>
+                  <div class="bs-faq-body" contenteditable="true">Yes. Every color, radius, and font family lives in semantic CSS custom properties inside tokens.css.</div>
+                </details>
+                <details class="bs-faq-item">
+                  <summary contenteditable="true">Are animations safe for reduced-motion preferences?</summary>
+                  <div class="bs-faq-body" contenteditable="true">Every transition, scroll reveal, and custom cursor automatically disables when prefers-reduced-motion is active.</div>
+                </details>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "timeline",
+          name: "Timeline / changelog",
+          desc: "Chronological milestone list with tabular dates",
+          create: () => secWrap("Timeline changelog", "timeline", `
+            <div class="bs-inner w-900">
+              <h2 contenteditable="true">Release timeline</h2>
+              <div class="bs-timeline">
+                <div class="bs-timeline-row">
+                  <div class="bs-timeline-date" contenteditable="true">2026.11.14</div>
+                  <div>
+                    <h3 contenteditable="true">Version 3.2: Dockable workspace &amp; live HTML sync</h3>
+                    <p contenteditable="true">Added two-way code editing, edge-snapping floating windows, and client-side ZIP bundling.</p>
+                  </div>
+                </div>
+                <div class="bs-timeline-row">
+                  <div class="bs-timeline-date" contenteditable="true">2026.08.02</div>
+                  <div>
+                    <h3 contenteditable="true">Version 3.0: Token studio &amp; WCAG auditor</h3>
+                    <p contenteditable="true">Introduced independent canvas themes, five curated looks, and live contrast diagnostics.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `)
+        }
+      ]
+    },
+    {
+      id: "media",
+      name: "Media & visuals",
+      items: [
+        {
+          id: "figure",
+          name: "Responsive image / figure",
+          desc: "Aspect-locked figure with caption",
+          create: () => secWrap("Responsive figure", "figure", `
+            <div class="bs-inner w-900">
+              <figure style="margin:0;">
+                <div class="bs-media-box" data-cursor="Inspect">${placeholderSvg("Architectural study 01")}</div>
+                <figcaption style="margin-top:10px;font-size:13.5px;color:var(--c-text-muted);" contenteditable="true">Figure 01. Modular grid geometry rendered at 16:9 ratio.</figcaption>
+              </figure>
+            </div>
+          `)
+        },
+        {
+          id: "video",
+          name: "Video / audio player",
+          desc: "Clean HTML5 media frame with minimal controls",
+          create: () => secWrap("Media player", "video", `
+            <div class="bs-inner w-900">
+              <div class="bs-frame" style="padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                  <h3 style="margin:0;" contenteditable="true">Product walkthrough reel</h3>
+                  <span style="font-family:var(--c-font-mono);font-size:12px;color:var(--c-text-muted);" contenteditable="true">01:42 HD</span>
+                </div>
+                <video controls muted playsinline style="width:100%;border-radius:10px;background:var(--c-surface-alt);aspect-ratio:16/9;">
+                  <source src="" type="video/mp4">
+                  Your browser supports HTML5 video playback. Drop an .mp4 or .webm file onto the canvas to attach media.
+                </video>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "compare",
+          name: "Before / after compare",
+          desc: "Accessible drag and keyboard comparison slider",
+          create: () => secWrap("Before / after compare", "compare", `
+            <div class="bs-inner w-900">
+              <h2 contenteditable="true">Before and after refinement</h2>
+              <p contenteditable="true">Drag the divider or use arrow keys to compare two visual states.</p>
+              <div class="bs-compare" data-interactive="compare" style="--compare-pos:50%;">
+                <div class="bs-compare-layer" style="background:linear-gradient(135deg,#1d1d22,#2e2e36);display:flex;align-items:center;justify-content:center;color:#c4c4ce;">
+                  <span style="font-family:var(--c-font-mono);font-size:14px;">Before state (Draft)</span>
+                </div>
+                <div class="bs-compare-layer bs-compare-after" style="background:linear-gradient(135deg,#11181c,#1e3038);display:flex;align-items:center;justify-content:center;color:#f4f4f6;">
+                  <span style="font-family:var(--c-font-mono);font-size:14px;">After state (Calibrated)</span>
+                </div>
+                <div class="bs-compare-divider"></div>
+                <input type="range" class="bs-compare-range" min="0" max="100" value="50" aria-label="Comparison slider position">
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "gallery",
+          name: "Media gallery strip",
+          desc: "Snap-scrolling horizontal showcase strip",
+          create: () => secWrap("Media gallery strip", "gallery", `
+            <div class="bs-inner">
+              <h2 contenteditable="true">Selected frames</h2>
+              <div class="bs-media-strip">
+                <div class="bs-media-strip-item"><div class="bs-media-box">${placeholderSvg("Frame 01")}</div><p style="margin-top:8px;font-size:13.5px;" contenteditable="true">01. Spatial study</p></div>
+                <div class="bs-media-strip-item"><div class="bs-media-box">${placeholderSvg("Frame 02")}</div><p style="margin-top:8px;font-size:13.5px;" contenteditable="true">02. Light diffusion</p></div>
+                <div class="bs-media-strip-item"><div class="bs-media-box">${placeholderSvg("Frame 03")}</div><p style="margin-top:8px;font-size:13.5px;" contenteditable="true">03. Tactile materials</p></div>
+                <div class="bs-media-strip-item"><div class="bs-media-box">${placeholderSvg("Frame 04")}</div><p style="margin-top:8px;font-size:13.5px;" contenteditable="true">04. Interior elevation</p></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "svg-block",
+          name: "Inline SVG / icon block",
+          desc: "Editable vector diagram inheriting currentColor",
+          create: () => secWrap("Inline SVG block", "svg", `
+            <div class="bs-inner w-680" style="text-align:center;">
+              <div class="bs-card" style="display:inline-flex;flex-direction:column;align-items:center;gap:12px;">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-label="Geometric emblem">
+                  <rect x="6" y="6" width="52" height="52" rx="14" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M32 6v52M6 32h52" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.25"/>
+                </svg>
+                <p style="margin:0;font-size:14px;" contenteditable="true">Inline vector inheriting active theme color</p>
+              </div>
+            </div>
+          `)
+        }
+      ]
+    },
+    {
+      id: "conversion",
+      name: "Conversion & interactive",
+      items: [
+        {
+          id: "pricing",
+          name: "Pricing table & billing toggle",
+          desc: "Monthly/yearly pill switch with 3-tier comparison",
+          create: () => secWrap("Pricing table", "pricing", `
+            <div class="bs-inner" data-interactive="pricing">
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px;">
+                <div>
+                  <h2 contenteditable="true">Clear, predictable pricing</h2>
+                  <p contenteditable="true">Switch billing cadence to compare annual savings.</p>
+                </div>
+                <div class="bs-billing-bar" role="group" aria-label="Billing interval">
+                  <button type="button" class="bs-billing-btn is-active" data-billing="monthly">Monthly</button>
+                  <button type="button" class="bs-billing-btn" data-billing="yearly">Yearly (save 20%)</button>
+                </div>
+              </div>
+              <div class="bs-grid-3">
+                <div class="bs-card">
+                  <h3 contenteditable="true">Starter</h3>
+                  <p contenteditable="true">For solo builders shipping clean sites.</p>
+                  <div class="bs-price-val"><span data-price-monthly="$19" data-price-yearly="$15">$19</span> <span class="bs-price-unit">/mo</span></div>
+                  <ul class="bs-check-list">
+                    <li contenteditable="true">Unlimited static exports</li>
+                    <li contenteditable="true">Custom domain ready</li>
+                    <li contenteditable="true">Token studio access</li>
+                  </ul>
+                  <a href="#start" class="bs-btn" style="width:100%;" contenteditable="true">Choose Starter</a>
+                </div>
+                <div class="bs-card" style="border-color:var(--c-primary);">
+                  <h3 contenteditable="true">Studio</h3>
+                  <p contenteditable="true">For design teams shipping client work.</p>
+                  <div class="bs-price-val"><span data-price-monthly="$49" data-price-yearly="$39">$49</span> <span class="bs-price-unit">/mo</span></div>
+                  <ul class="bs-check-list">
+                    <li contenteditable="true">Everything in Starter</li>
+                    <li contenteditable="true">Version branching &amp; sync</li>
+                    <li contenteditable="true">Extension Forge plugins</li>
+                  </ul>
+                  <a href="#studio" class="bs-btn bs-btn-primary" style="width:100%;" contenteditable="true" data-magnetic="0.2">Choose Studio</a>
+                </div>
+                <div class="bs-card">
+                  <h3 contenteditable="true">Enterprise</h3>
+                  <p contenteditable="true">Dedicated architecture and SLA support.</p>
+                  <div class="bs-price-val"><span data-price-monthly="$149" data-price-yearly="$119">$149</span> <span class="bs-price-unit">/mo</span></div>
+                  <ul class="bs-check-list">
+                    <li contenteditable="true">Shared design systems</li>
+                    <li contenteditable="true">Audit compliance exports</li>
+                    <li contenteditable="true">Direct engineering line</li>
+                  </ul>
+                  <a href="#contact" class="bs-btn" style="width:100%;" contenteditable="true">Contact sales</a>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "comparison",
+          name: "Feature comparison matrix",
+          desc: "Bordered comparison table with horizontal scroll wrapper",
+          create: () => secWrap("Feature comparison", "comparison", `
+            <div class="bs-inner">
+              <h2 contenteditable="true">Plan comparison</h2>
+              <div class="table-scroll">
+                <table class="bs-table">
+                  <thead>
+                    <tr><th>Capability</th><th>Starter</th><th>Studio</th><th>Enterprise</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Standalone HTML &amp; ZIP export</td><td>Included</td><td>Included</td><td>Included</td></tr>
+                    <tr><td>Local folder sync</td><td>No</td><td>Included</td><td>Included</td></tr>
+                    <tr><td>Custom Extension Forge</td><td>No</td><td>Up to 10</td><td>Unlimited</td></tr>
+                    <tr><td>Dedicated onboarding</td><td>No</td><td>No</td><td>Included</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "cta",
+          name: "Call-to-action banner",
+          desc: "High-contrast inverted conversion band",
+          create: () => secWrap("Call-to-action banner", "cta", `
+            <div class="bs-inner w-900" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+              <div>
+                <h2 style="margin-bottom:6px;" contenteditable="true">Ready to publish without bloat?</h2>
+                <p style="margin:0;" contenteditable="true">Export clean, dependency-free production code in one click.</p>
+              </div>
+              <a href="#start" class="bs-btn bs-btn-inverted" contenteditable="true" data-magnetic="0.22">Start your project</a>
+            </div>
+          `, "is-inverted")
+        },
+        {
+          id: "form",
+          name: "Contact & newsletter form",
+          desc: "Accessible form with inline validation and confirmation",
+          create: () => secWrap("Contact form", "form", `
+            <div class="bs-inner bs-split">
+              <div>
+                <h2 contenteditable="true">Start a conversation</h2>
+                <p contenteditable="true">Tell us about your project timeline, scope, and technical goals. We reply within one business day.</p>
+              </div>
+              <form class="bs-form" data-interactive="form">
+                <input type="text" class="bs-input" name="name" placeholder="Your name" required aria-label="Your name">
+                <input type="email" class="bs-input" name="email" placeholder="Work email" required aria-label="Work email">
+                <textarea class="bs-textarea" name="message" placeholder="Project details..." required aria-label="Project details"></textarea>
+                <div>
+                  <button type="submit" class="bs-btn bs-btn-primary">Send message</button>
+                </div>
+                <div class="bs-form-status" hidden>Message received. We will respond shortly.</div>
+              </form>
+            </div>
+          `)
+        },
+        {
+          id: "tabs",
+          name: "Interactive tabs",
+          desc: "Peer panel switcher with segmented controls",
+          create: () => secWrap("Interactive tabs", "tabs", `
+            <div class="bs-inner w-900" data-interactive="tabs">
+              <h2 contenteditable="true">Workflow stages</h2>
+              <div class="bs-tabs-bar" role="tablist">
+                <button type="button" class="bs-tab-btn is-active" role="tab" aria-selected="true" data-tab-target="tab-1">Author</button>
+                <button type="button" class="bs-tab-btn" role="tab" aria-selected="false" data-tab-target="tab-2">Refine</button>
+                <button type="button" class="bs-tab-btn" role="tab" aria-selected="false" data-tab-target="tab-3">Ship</button>
+              </div>
+              <div class="bs-card bs-tab-panel" data-tab-panel="tab-1">
+                <h3 contenteditable="true">Compose visually or directly in HTML</h3>
+                <p contenteditable="true">Drag categorized blocks onto the fluid stage and fine-tune semantic markup simultaneously in split-view code mode.</p>
+              </div>
+              <div class="bs-card bs-tab-panel" data-tab-panel="tab-2" hidden>
+                <h3 contenteditable="true">Calibrate typography and contrast</h3>
+                <p contenteditable="true">Verify WCAG contrast ratios, switch looks presets, and audit responsive breakpoints before shipping.</p>
+              </div>
+              <div class="bs-card bs-tab-panel" data-tab-panel="tab-3" hidden>
+                <h3 contenteditable="true">Export zero-dependency assets</h3>
+                <p contenteditable="true">Download a single self-contained HTML file or a structured ZIP bundle with tree-shaken vanilla scripts.</p>
+              </div>
+            </div>
+          `)
+        }
+      ]
+    },
+    {
+      id: "data",
+      name: "Data & metrics",
+      items: [
+        {
+          id: "metrics",
+          name: "KPI / metric strip",
+          desc: "Horizontal row of tabular figures with counter animation",
+          create: () => secWrap("KPI metric strip", "metrics", `
+            <div class="bs-inner bs-metrics-row" data-interactive="counters">
+              <div class="bs-card"><div class="bs-metric-val" data-counter="99.98" data-suffix="%">99.98%</div><div class="bs-metric-label" contenteditable="true">Uptime reliability</div></div>
+              <div class="bs-card"><div class="bs-metric-val" data-counter="14" data-suffix="ms">14ms</div><div class="bs-metric-label" contenteditable="true">Median response</div></div>
+              <div class="bs-card"><div class="bs-metric-val" data-counter="0" data-suffix="kb">0kb</div><div class="bs-metric-label" contenteditable="true">Framework runtime</div></div>
+              <div class="bs-card"><div class="bs-metric-val" data-counter="42" data-suffix="+">42+</div><div class="bs-metric-label" contenteditable="true">Global edge regions</div></div>
+            </div>
+          `)
+        },
+        {
+          id: "table",
+          name: "Sortable data table",
+          desc: "Click any column header to sort rows cleanly",
+          create: () => secWrap("Sortable data table", "table", `
+            <div class="bs-inner">
+              <h2 contenteditable="true">Performance benchmarks</h2>
+              <div class="table-scroll">
+                <table class="bs-table" data-interactive="sortable-table">
+                  <thead>
+                    <tr><th data-sort-col="0">Engine</th><th data-sort-col="1">Bundle (KB)</th><th data-sort-col="2">LCP (ms)</th><th data-sort-col="3">Score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Meridian Static</td><td>12</td><td>180</td><td>100</td></tr>
+                    <tr><td>Legacy SPA</td><td>284</td><td>1120</td><td>74</td></tr>
+                    <tr><td>Hybrid SSR</td><td>96</td><td>460</td><td>91</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "meter",
+          name: "Progress & usage meter",
+          desc: "Accessible linear progress indicator",
+          create: () => secWrap("Progress meter", "meter", `
+            <div class="bs-inner w-680">
+              <div class="bs-card">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;">
+                  <span contenteditable="true">Quarterly delivery progress</span>
+                  <span style="font-family:var(--c-font-mono);font-variant-numeric:tabular-nums;" contenteditable="true">78%</span>
+                </div>
+                <div class="bs-meter-track" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+                  <div class="bs-meter-fill" style="width:78%;"></div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "code-block",
+          name: "Code & JSON block",
+          desc: "Monospace code snippet with one-click copy button",
+          create: () => secWrap("Code snippet", "code-block", `
+            <div class="bs-inner w-900">
+              <div class="bs-code-card" data-interactive="copy-code">
+                <div class="bs-code-head">
+                  <span contenteditable="true">tokens.css</span>
+                  <button type="button" class="bs-btn" style="height:28px;padding:0 12px;font-size:12px;" data-copy-trigger>Copy code</button>
+                </div>
+                <pre class="bs-code-pre"><code contenteditable="true">:root {
+  --c-bg: #0c0c0e;
+  --c-surface: #141417;
+  --c-text: #f4f4f6;
+  --c-radius: 16px;
+}</code></pre>
+              </div>
+            </div>
+          `)
+        }
+      ]
+    },
+    {
+      id: "code",
+      name: "Code & system",
+      items: [
+        {
+          id: "raw-html",
+          name: "Raw HTML embed",
+          desc: "Custom inline HTML or SVG container",
+          create: () => secWrap("Raw HTML embed", "raw-html", `
+            <div class="bs-inner w-900">
+              <div class="bs-card">
+                <p style="font-family:var(--c-font-mono);font-size:13px;margin:0;" contenteditable="true">Select this block and open the HTML panel to author custom markup directly.</p>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "scoped-css",
+          name: "Scoped CSS block",
+          desc: "Section-scoped style rules tied to data-sec-id",
+          create: () => {
+            const id = BS.uid("sec");
+            return `<section class="bs-section" data-sec-id="${id}" data-sec-type="scoped-css" data-sec-label="Scoped CSS block">
+              <style>[data-sec-id="${id}"] .scoped-demo { border: 1px solid var(--c-primary); padding: 24px; border-radius: var(--c-radius); }</style>
+              <div class="bs-inner w-900">
+                <div class="scoped-demo">
+                  <h3 contenteditable="true">Scoped stylesheet active</h3>
+                  <p contenteditable="true">Rules inside this section target [data-sec-id="${id}"] without leaking globally.</p>
+                </div>
+              </div>
+            </section>`;
+          }
+        },
+        {
+          id: "markdown",
+          name: "Markdown block",
+          desc: "Compile Markdown prose into clean semantic HTML",
+          create: () => secWrap("Markdown block", "markdown", `
+            <div class="bs-inner bs-essay">
+              <h2 contenteditable="true">Markdown ready document</h2>
+              <p contenteditable="true">Drop any <code>.md</code> file directly onto the canvas to compile headings, lists, code fences, and blockquotes into semantic HTML automatically.</p>
+            </div>
+          `, "", "article")
+        }
+      ]
+    }
+  ];
+
+  BS.findBlockById = function (id) {
+    for (const cat of BS.TOOL_CATEGORIES) {
+      const found = cat.items.find((i) => i.id === id);
+      if (found) return found;
+    }
+    return null;
+  };
+})();

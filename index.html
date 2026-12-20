@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>beStudio Pro: Visual &amp; Code Website Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/editor.css">
+  <link rel="stylesheet" href="styles/canvas-base.css">
+</head>
+<body>
+  <div id="app" class="editor-shell">
+    <!-- Top Bar (48px) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-group topbar-left">
+        <button type="button" class="pill-btn" id="btn-projects" title="Open projects and templates">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="9" y="2" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="2" y="9" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="9" y="9" width="5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+          <span>Projects</span>
+        </button>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <input type="text" id="site-title-input" class="site-title-input" value="Meridian Cloud" aria-label="Site title" spellcheck="false">
+
+        <span id="save-status" class="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Saved</span>
+        </span>
+
+        <button type="button" class="pill-btn pill-btn-subtle mono-nums" id="btn-version-pill" title="Open version history">v1</button>
+      </div>
+
+      <div class="topbar-group topbar-center">
+        <div class="segmented" role="tablist" aria-label="Editor mode" id="mode-switcher">
+          <button type="button" class="segmented-btn is-active" role="tab" aria-selected="true" data-mode="edit">Edit</button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-mode="code">Code</button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-mode="preview">Preview</button>
+        </div>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <div class="segmented viewport-group" role="group" aria-label="Viewport size" id="viewport-switcher">
+          <button type="button" class="segmented-btn is-active" data-vp="1280" aria-label="Desktop 1280px" title="Desktop (1280px)">D</button>
+          <button type="button" class="segmented-btn" data-vp="1024" aria-label="Laptop 1024px" title="Laptop (1024px)">L</button>
+          <button type="button" class="segmented-btn" data-vp="768" aria-label="Tablet 768px" title="Tablet (768px)">T</button>
+          <button type="button" class="segmented-btn" data-vp="390" aria-label="Mobile 390px" title="Mobile (390px)">M</button>
+          <label class="vp-width-wrap" title="Custom canvas width in pixels">
+            <input type="number" id="vp-width-input" class="vp-width-input mono-nums" value="1280" min="320" max="1920" step="10" aria-label="Canvas width in pixels">
+            <span class="vp-unit">px</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="topbar-group topbar-right">
+        <div class="icon-pair">
+          <button type="button" class="icon-btn" id="btn-undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4L2.5 7l3 3M3 7h7a3.5 3.5 0 1 1 0 7H7.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 4l3 3-3 3M13 7H6a3.5 3.5 0 1 0 0 7h2.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-cmd-palette" aria-label="Open command palette" title="Command palette (Ctrl+K)">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.25"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-audit" aria-label="Run accessibility and responsive audit" title="Run site audit">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.25l5 2.25v3.5c0 3.1-2.1 5.4-5 6.25-2.9-.85-5-3.15-5-6.25V4.5L8 2.25z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M5.75 8.1l1.5 1.5 3-3.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="Toggle micro-sounds" aria-pressed="false" title="Micro-sounds off">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6.25h2.5L9 3.5v9L5.5 9.75H3v-3.5z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path class="sound-waves" d="M11.5 5.75a3.2 3.2 0 0 1 0 4.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><path class="sound-mute" d="M11 6.25l3 3.5M14 6.25l-3 3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </button>
+
+        <button type="button" class="pill-btn pill-btn-subtle" id="btn-canvas-theme" title="Toggle website canvas theme">
+          <span class="theme-chip" id="canvas-theme-dot"></span>
+          <span id="canvas-theme-label">Canvas dark</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-editor-theme" aria-label="Toggle editor theme" title="Toggle editor chrome theme">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.25" stroke="currentColor" stroke-width="1.25"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M12.4 3.6l-1.05 1.05M4.65 11.35L3.6 12.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-reset-layout" aria-label="Reset workspace layout" title="Reset layout">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 2.5v11M10.5 2.5v11" stroke="currentColor" stroke-width="1.25"/></svg>
+        </button>
+
+        <div class="export-menu-wrap">
+          <button type="button" class="pill-btn pill-btn-primary" id="btn-export-trigger" aria-haspopup="menu" aria-expanded="false">
+            <span>Export site</span>
+            <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="popover-menu" id="export-menu" role="menu" hidden>
+            <button type="button" class="menu-item" role="menuitem" id="btn-export-html">
+              <span class="menu-item-title">Export HTML</span>
+              <span class="menu-item-desc">Single standalone .html file</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="btn-export-zip">
+              <span class="menu-item-title">Export ZIP bundle</span>
+              <span class="menu-item-desc">Structured HTML, CSS, JS, and assets</span>
+            </button>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" class="menu-item" role="menuitem" id="btn-copy-html">
+              <span class="menu-item-title">Copy clean HTML</span>
+              <span class="menu-item-desc">Production markup to clipboard</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Body -->
+    <div class="workspace-body" id="workspace-body">
+      <!-- Left Dock -->
+      <aside class="dock dock-left" id="dock-left" aria-label="Left workspace dock">
+        <div class="dock-tabs" id="dock-left-tabs" role="tablist"></div>
+        <div class="dock-header" id="dock-left-header">
+          <span class="dock-title" id="dock-left-title">Tools</span>
+          <div class="dock-actions">
+            <button type="button" class="icon-btn icon-btn-xs" data-dock-action="move-right" aria-label="Dock panel right" title="Dock right">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.25"/><path d="M10 3v10" stroke="currentColor" stroke-width="1.25"/></svg>
+            </button>
+            <button type="button" class="icon-btn icon-btn-xs" data-dock-action="undock" aria-label="Undock panel to floating window" title="Undock (Float)">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="4.5" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M6 4.5V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1.5" stroke="currentColor" stroke-width="1.25"/></svg>
+            </button>
+            <button type="button" class="icon-btn icon-btn-xs" data-dock-action="close" aria-label="Close panel" title="Close panel">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="dock-content" id="dock-left-content"></div>
+        <div class="dock-resizer dock-resizer-left" id="resizer-left" aria-hidden="true"></div>
+      </aside>
+
+      <!-- Center Stage (Canvas + Split Code Editor) -->
+      <main class="stage" id="stage" aria-label="Live website stage">
+        <div class="stage-canvas-pane" id="stage-canvas-pane">
+          <div class="canvas-viewport-bar" id="canvas-viewport-bar">
+            <span class="canvas-breadcrumb" id="canvas-breadcrumb">Page</span>
+            <span class="canvas-dims mono-nums" id="canvas-dims">1280px</span>
+          </div>
+
+          <div class="canvas-scroll-area" id="canvas-scroll-area">
+            <div class="canvas-frame" id="canvas-frame" data-canvas-theme="dark" data-look="monochrome-dark" data-vp-tier="desktop" style="width: 1280px;">
+              <style id="canvas-custom-tokens"></style>
+              <style id="canvas-custom-css"></style>
+              <div id="canvas-root" class="site-root" data-cursor-mode="none"></div>
+              <div id="canvas-drop-indicator" class="drop-indicator" hidden></div>
+              <div id="canvas-selection-bar" class="section-action-bar" hidden>
+                <span class="sec-badge" id="sec-action-label">Section</span>
+                <button type="button" class="icon-btn icon-btn-xs" data-sec-act="up" aria-label="Move section up" title="Move up">
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="icon-btn icon-btn-xs" data-sec-act="down" aria-label="Move section down" title="Move down">
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="icon-btn icon-btn-xs" data-sec-act="duplicate" aria-label="Duplicate section" title="Duplicate section">
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.25"/></svg>
+                </button>
+                <button type="button" class="icon-btn icon-btn-xs" data-sec-act="code" aria-label="Inspect section HTML" title="Edit HTML">
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="icon-btn icon-btn-xs is-danger" data-sec-act="delete" aria-label="Delete section" title="Delete section">
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <!-- Page-scoped Custom Cursor overlay -->
+              <div id="custom-cursor-layer" class="custom-cursor-layer" aria-hidden="true">
+                <div class="cc-dot" id="cc-dot"></div>
+                <div class="cc-ring" id="cc-ring"><span class="cc-label" id="cc-label"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="file-drop-overlay" id="file-drop-overlay" hidden>
+            <div class="file-drop-card">
+              <p class="file-drop-title">Drop files to add to workspace</p>
+              <p class="file-drop-sub">Images, fonts (.woff2/.ttf), video, audio, markdown (.md), or HTML components</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Code Pane (shown in Code mode) -->
+        <div class="stage-code-pane" id="stage-code-pane" hidden></div>
+      </main>
+
+      <!-- Right Dock -->
+      <aside class="dock dock-right" id="dock-right" aria-label="Right workspace dock">
+        <div class="dock-resizer dock-resizer-right" id="resizer-right" aria-hidden="true"></div>
+        <div class="dock-tabs" id="dock-right-tabs" role="tablist"></div>
+        <div class="dock-header" id="dock-right-header">
+          <span class="dock-title" id="dock-right-title">Inspect</span>
+          <div class="dock-actions">
+            <button type="button" class="icon-btn icon-btn-xs" data-dock-action="move-left" aria-label="Dock panel left" title="Dock left">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.25"/><path d="M6 3v10" stroke="currentColor" stroke-width="1.25"/></svg>
+            </button>
+            <button type="button" class="icon-btn icon-btn-xs" data-dock-action="undock" aria-label="Undock panel to floating window" title="Undock (Float)">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="4.5" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M6 4.5V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1.5" stroke="currentColor" stroke-width="1.25"/></svg>
+            </button>
+            <button type="button" class="icon-btn icon-btn-xs" data-dock-action="close" aria-label="Close panel" title="Close panel">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="dock-content" id="dock-right-content"></div>
+      </aside>
+    </div>
+
+    <!-- Edge-Snap Drop Zones for Floating Windows -->
+    <div class="snap-zone snap-zone-left" id="snap-zone-left" hidden>
+      <span class="snap-pill">Drop to dock left</span>
+    </div>
+    <div class="snap-zone snap-zone-right" id="snap-zone-right" hidden>
+      <span class="snap-pill">Drop to dock right</span>
+    </div>
+
+    <!-- Floating Windows Container -->
+    <div id="floating-windows-layer" class="floating-windows-layer"></div>
+
+    <!-- Mobile Bottom Sheet Drawer (< 900px) -->
+    <div class="mobile-sheet-backdrop" id="mobile-sheet-backdrop" hidden></div>
+    <div class="mobile-sheet" id="mobile-sheet" hidden aria-label="Mobile panel sheet">
+      <div class="mobile-sheet-handle" id="mobile-sheet-handle"><span></span></div>
+      <div class="mobile-sheet-header">
+        <span class="dock-title" id="mobile-sheet-title">Tools</span>
+        <button type="button" class="icon-btn icon-btn-xs" id="mobile-sheet-close" aria-label="Close panel">
+          <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="mobile-sheet-body" id="mobile-sheet-body"></div>
+    </div>
+
+    <!-- Bottom-Center Floating Panel Dock Pill -->
+    <nav class="floating-dock-pill" id="floating-dock-pill" aria-label="Workspace panels"></nav>
+
+    <!-- Floating Selection Formatting Bar -->
+    <div class="format-bar" id="floating-format-bar" role="toolbar" aria-label="Text formatting" hidden>
+      <select class="format-select" id="fmt-block-type" aria-label="Block type">
+        <option value="P">Paragraph</option>
+        <option value="H1">Heading 1</option>
+        <option value="H2">Heading 2</option>
+        <option value="H3">Heading 3</option>
+        <option value="BLOCKQUOTE">Quote</option>
+        <option value="PRE">Code block</option>
+      </select>
+      <div class="fmt-sep" aria-hidden="true"></div>
+      <button type="button" class="fmt-btn" data-fmt="bold" aria-label="Medium weight" title="Medium weight">B</button>
+      <button type="button" class="fmt-btn fmt-italic" data-fmt="italic" aria-label="Italic" title="Italic">I</button>
+      <button type="button" class="fmt-btn fmt-underline" data-fmt="underline" aria-label="Underline" title="Underline">U</button>
+      <button type="button" class="fmt-btn fmt-strike" data-fmt="strikeThrough" aria-label="Strikethrough" title="Strikethrough">S</button>
+      <button type="button" class="fmt-btn fmt-mono" data-fmt="inlineCode" aria-label="Inline code" title="Inline code">&lt;/&gt;</button>
+      <button type="button" class="fmt-btn" data-fmt="highlight" aria-label="Highlight tint" title="Highlight tint">Hi</button>
+      <div class="fmt-sep" aria-hidden="true"></div>
+      <button type="button" class="fmt-btn" data-fmt="link" aria-label="Add or edit link" title="Link">Link</button>
+      <button type="button" class="fmt-btn" data-fmt="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list">UL</button>
+      <button type="button" class="fmt-btn" data-fmt="insertOrderedList" aria-label="Numbered list" title="Numbered list">OL</button>
+      <div class="fmt-sep" aria-hidden="true"></div>
+      <button type="button" class="fmt-btn" data-fmt="justifyLeft" aria-label="Align left" title="Align left">L</button>
+      <button type="button" class="fmt-btn" data-fmt="justifyCenter" aria-label="Align center" title="Align center">C</button>
+      <button type="button" class="fmt-btn" data-fmt="justifyRight" aria-label="Align right" title="Align right">R</button>
+      <div class="fmt-sep" aria-hidden="true"></div>
+      <button type="button" class="fmt-btn" data-fmt="clear" aria-label="Clear formatting" title="Clear formatting">Clear</button>
+
+      <!-- Inline Link Popover -->
+      <div class="link-popover" id="link-popover" hidden>
+        <input type="url" id="link-url-input" class="field-input" placeholder="https://example.com" aria-label="Link URL">
+        <label class="checkbox-row">
+          <input type="checkbox" id="link-new-tab" checked>
+          <span>Open in new tab</span>
+        </label>
+        <div class="link-popover-actions">
+          <button type="button" class="pill-btn pill-btn-primary pill-btn-sm" id="btn-link-apply">Apply link</button>
+          <button type="button" class="pill-btn pill-btn-subtle pill-btn-sm" id="btn-link-remove">Remove link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Command Palette Modal (Cmd/Ctrl + K) -->
+    <div class="modal-backdrop" id="cmd-modal" hidden role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="modal-card modal-cmd">
+        <div class="cmd-input-row">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.25"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+          <input type="text" id="cmd-input" class="cmd-input" placeholder="Search tools, templates, panels, actions..." autocomplete="off" aria-label="Search commands">
+          <kbd class="kbd-chip">Esc</kbd>
+        </div>
+        <div class="cmd-results" id="cmd-results" role="listbox"></div>
+      </div>
+    </div>
+
+    <!-- Projects & Templates Modal -->
+    <div class="modal-backdrop" id="projects-modal" hidden role="dialog" aria-modal="true" aria-label="Projects and templates">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">Projects &amp; templates</h2>
+            <p class="modal-sub">Start from a curated non-bento layout or switch between saved workspaces.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal="projects-modal" aria-label="Close modal">
+            <svg class="icon" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-tabs" role="tablist">
+          <button type="button" class="segmented-btn is-active" data-proj-tab="templates">Website templates (8)</button>
+          <button type="button" class="segmented-btn" data-proj-tab="saved">Saved projects</button>
+        </div>
+        <div class="modal-body" id="projects-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Accessibility & Responsive Audit Modal -->
+    <div class="modal-backdrop" id="audit-modal" hidden role="dialog" aria-modal="true" aria-label="Accessibility and responsive audit">
+      <div class="modal-card modal-medium">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">Accessibility &amp; responsive audit</h2>
+            <p class="modal-sub">Checks alt text, heading hierarchy, contrast ratios, and overflow across viewports.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal="audit-modal" aria-label="Close modal">
+            <svg class="icon" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="audit-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- HTML Drop Choice Modal (Embed Component vs Install Extension) -->
+    <div class="modal-backdrop" id="html-drop-modal" hidden role="dialog" aria-modal="true" aria-label="Import HTML file">
+      <div class="modal-card modal-small">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">Import HTML file</h2>
+            <p class="modal-sub" id="html-drop-filename">Choose how to use this file.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal="html-drop-modal" aria-label="Close modal">
+            <svg class="icon" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body html-drop-actions">
+          <button type="button" class="pill-btn pill-btn-primary" id="btn-html-as-component">Embed as component</button>
+          <button type="button" class="pill-btn" id="btn-html-as-extension">Install as extension</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  </div>
+
+  <!-- Hidden reusable file inputs -->
+  <input type="file" id="asset-file-input" multiple hidden>
+  <input type="file" id="ext-file-input" accept=".html,.htm" hidden>
+
+  <!-- Core Scripts (Zero-dependency, works over http:// and file://) -->
+  <script defer src="js/state.js"></script>
+  <script defer src="js/blocks.js"></script>
+  <script defer src="js/templates.js"></script>
+  <script defer src="js/workspace.js"></script>
+  <script defer src="js/canvas.js"></script>
+  <script defer src="js/formatting.js"></script>
+  <script defer src="js/code-editor.js"></script>
+  <script defer src="js/panels.js"></script>
+  <script defer src="js/audit.js"></script>
+  <script defer src="js/exporter.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
