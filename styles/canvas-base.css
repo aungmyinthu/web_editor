@@ -833,13 +833,17 @@
   padding: 12px 14px;
   border-bottom: 1px solid var(--c-border);
 }
-.beui-cmd-input {
+.beui-cmd-input,
+.beui-chat-input {
   flex: 1 1 auto;
   border: none;
   background: transparent;
   color: var(--c-text);
   font-size: 14px;
+  outline: none;
 }
+.beui-cmd-input:focus-visible,
+.beui-chat-input:focus-visible { outline: none; }
 .beui-kbd {
   padding: 2px 7px;
   border-radius: 6px;

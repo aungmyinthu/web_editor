@@ -104,6 +104,12 @@
 
   function buildCommandItems() {
     const items = [
+      { name: "Open Image Library", cat: "Media", tags: "photo picture gallery upload", run: () => BS.openImageLibrary((src, alt) => BS.canvas.insertMediaInsideContainer(null, src, alt, "image")) },
+      { name: "Add image inside selected section (upload)", cat: "Media", tags: "photo picture insert upload", run: () => {
+        const sec = BS.state.selectedSecId ? document.querySelector(`#canvas-root > [data-sec-id="${CSS.escape(BS.state.selectedSecId)}"]`) : null;
+        const container = sec?.querySelector(":scope > .bs-inner") || sec;
+        BS.canvas.openInsertMediaUpload(container, "image/*,.svg");
+      }},
       { name: "Open Project Home Screen", cat: "Project", run: () => BS.home.open("recent") },
       { name: "Add new page tab", cat: "Pages", run: () => BS.pages.addPage() },
       { name: "Toggle Full-Page canvas view", cat: "Workspace", run: () => BS.app.toggleFullPageView() },
@@ -136,7 +142,7 @@
     });
     BS.TOOL_CATEGORIES.forEach((cat) => {
       cat.items.forEach((blk) => {
-        items.push({ name: `Add ${blk.name}`, cat: cat.name, run: () => BS.canvas.insertBlock(blk.id) });
+        items.push({ name: `Add ${blk.name}`, cat: cat.name, tags: `${blk.tags || ""} ${blk.desc || ""}`, run: () => BS.canvas.insertBlock(blk.id) });
       });
     });
     BS.TEMPLATES.forEach((tpl) => {
@@ -152,7 +158,7 @@
     const q = query.trim().toLowerCase();
     const all = buildCommandItems();
     currentItems = q
-      ? all.filter((i) => i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)).slice(0, 18)
+      ? all.filter((i) => i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q) || (i.tags || "").toLowerCase().includes(q)).slice(0, 18)
       : all.slice(0, 14);
 
     list.innerHTML = "";

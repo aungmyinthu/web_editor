@@ -32,9 +32,13 @@
   let inputDebounce = null;
   let draggingSectionId = null;
   let pendingUploadTarget = null;
+  let pendingUploadMode = "replace"; // "replace" | "insert" | "replace-div" | "set-bg"
+  let pendingInsertIdx = -1;
   let activeMediaTarget = null;
   let mediaPanMode = false;
   let ctxMediaTarget = null;
+  let ctxContainerTarget = null;
+  let ctxDivTarget = null;
 
   BS.canvas = {
     init() {
@@ -208,12 +212,104 @@ ${customTokens}
     openDirectMediaUpload(target) {
       const media = resolveMediaTarget(target) || target;
       if (!media || !directMediaInputEl) return;
+      pendingUploadMode = "replace";
       pendingUploadTarget = media;
       if (media.tagName === "VIDEO") directMediaInputEl.accept = "video/*,image/*";
       else if (media.tagName === "AUDIO") directMediaInputEl.accept = "audio/*";
       else directMediaInputEl.accept = "image/*,video/*,.svg";
       directMediaInputEl.value = "";
       directMediaInputEl.click();
+    },
+
+    openInsertMediaUpload(container, accept = "image/*,video/*,.svg", fallbackIdx = -1) {
+      if (!directMediaInputEl) return;
+      pendingUploadMode = "insert";
+      pendingUploadTarget = container || null;
+      pendingInsertIdx = fallbackIdx;
+      directMediaInputEl.accept = accept;
+      directMediaInputEl.value = "";
+      directMediaInputEl.click();
+    },
+
+    openReplaceDivUpload(divEl, asBackground = false) {
+      if (!divEl || !directMediaInputEl) return;
+      pendingUploadMode = asBackground ? "set-bg" : "replace-div";
+      pendingUploadTarget = divEl;
+      directMediaInputEl.accept = asBackground ? "image/*,.svg" : "image/*,video/*,.svg";
+      directMediaInputEl.value = "";
+      directMediaInputEl.click();
+    },
+
+    replaceDivWithMedia(divEl, url, alt = "Uploaded image", kind = "image") {
+      if (!divEl || !url || !rootEl?.contains(divEl)) return null;
+      const cleanAlt = alt || "Uploaded image";
+      divEl.style.overflow = "hidden";
+      if (!divEl.style.borderRadius && divEl.classList.contains("bs-card")) {
+        divEl.style.padding = "0";
+      }
+      if (!divEl.style.minHeight && divEl.offsetHeight < 80) {
+        divEl.style.minHeight = "220px";
+      }
+      if (kind === "video") {
+        divEl.innerHTML = `<video controls playsinline style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" src="${url}"></video>`;
+      } else {
+        divEl.innerHTML = `<img src="${url}" alt="${BS.esc(cleanAlt)}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;">`;
+      }
+      const mediaEl = divEl.querySelector("img, video") || divEl;
+      const sec = divEl.closest("#canvas-root > [data-sec-id]") || (divEl.dataset?.secId ? divEl : null);
+      this.syncHTMLFromDOM(true);
+      if (sec) this.selectSection(sec.dataset.secId, mediaEl);
+      BS.workspace.refreshPanel("inspector");
+      BS.playSound("snap");
+      BS.toast(`Replaced area with ${kind === "video" ? "video" : "image"}: ${cleanAlt}`);
+      return mediaEl;
+    },
+
+    setDivBackgroundImage(divEl, url, alt = "Background image") {
+      if (!divEl || !url || !rootEl?.contains(divEl)) return null;
+      divEl.style.backgroundImage = `url("${url}")`;
+      divEl.style.backgroundSize = "cover";
+      divEl.style.backgroundPosition = "center";
+      divEl.style.backgroundRepeat = "no-repeat";
+      const sec = divEl.closest("#canvas-root > [data-sec-id]") || (divEl.dataset?.secId ? divEl : null);
+      this.syncHTMLFromDOM(true);
+      if (sec) this.selectSection(sec.dataset.secId, divEl);
+      BS.workspace.refreshPanel("inspector");
+      BS.playSound("snap");
+      BS.toast(`Applied background image: ${alt}`);
+      return divEl;
+    },
+
+    insertMediaInsideContainer(container, url, alt = "Uploaded media", kind = "image", fallbackIdx = -1) {
+      if (!url) return null;
+      const cleanAlt = alt || "Uploaded media";
+      if (!container || !rootEl || !rootEl.contains(container)) {
+        const asset = { kind: kind === "video" ? "video" : "image", name: cleanAlt, dataUrl: url };
+        BS.insertAssetToCanvas(asset, fallbackIdx);
+        return null;
+      }
+
+      const figure = document.createElement("figure");
+      figure.className = "bs-inline-media";
+      figure.style.cssText = "margin:18px 0 0;width:100%;";
+      const box = document.createElement("div");
+      box.className = "bs-media-box";
+      if (kind === "video") {
+        box.innerHTML = `<video controls playsinline style="width:100%;height:100%;object-fit:cover;display:block;" src="${url}"></video>`;
+      } else {
+        box.innerHTML = `<img src="${url}" alt="${BS.esc(cleanAlt)}">`;
+      }
+      figure.appendChild(box);
+      container.appendChild(figure);
+
+      const mediaEl = box.querySelector("img, video") || box;
+      const sec = container.closest("#canvas-root > [data-sec-id]") || (container.dataset?.secId ? container : null);
+      this.syncHTMLFromDOM(true);
+      if (sec) this.selectSection(sec.dataset.secId, mediaEl);
+      BS.workspace.refreshPanel("inspector");
+      BS.playSound("snap");
+      BS.toast(kind === "video" ? `Added video inside "${sec?.dataset?.secLabel || "section"}"` : `Added image inside "${sec?.dataset?.secLabel || "section"}"`);
+      return mediaEl;
     },
 
     applyMediaUrlToTarget(target, url, alt = "Uploaded media", kind = "image") {
@@ -256,6 +352,10 @@ ${customTokens}
           target.innerHTML = `<img src="${url}" alt="${BS.esc(cleanAlt)}">`;
           nextSelected = target.querySelector("img") || target;
         }
+      } else if (target.style?.backgroundImage && target.style.backgroundImage.includes("url(")) {
+        target.style.backgroundImage = `url("${url}")`;
+        target.style.backgroundSize = "cover";
+        target.style.backgroundPosition = "center";
       }
 
       const sec = nextSelected.closest("#canvas-root > [data-sec-id]");
@@ -393,8 +493,8 @@ ${customTokens}
       clone.dataset.secLabel = `${sec.dataset.secLabel || "Section"} copy`;
       sec.after(clone);
       ensureSectionIds();
-      BS.charts?.hydrateAll(node);
-      hydrateBeUIPills(node);
+      BS.charts?.hydrateAll(clone);
+      hydrateBeUIPills(clone);
       this.syncHTMLFromDOM(true);
       this.selectSection(clone.dataset.secId);
       BS.playSound("snap");
@@ -736,12 +836,31 @@ ${customTokens}
     if (directMediaInputEl) {
       directMediaInputEl.addEventListener("change", async () => {
         const file = directMediaInputEl.files?.[0];
-        const target = pendingUploadTarget || activeMediaTarget;
+        const mode = pendingUploadMode;
+        const target = pendingUploadTarget;
+        const fallbackIdx = pendingInsertIdx;
         pendingUploadTarget = null;
-        if (!file || !target) return;
+        pendingUploadMode = "replace";
+        pendingInsertIdx = -1;
+        if (!file) return;
         const asset = await BS.saveUploadedMediaAsset(file);
         if (!asset) return;
-        BS.canvas.applyMediaUrlToTarget(target, asset.dataUrl, asset.name.replace(/\.[^.]+$/, ""), asset.kind);
+        const cleanAlt = asset.name.replace(/\.[^.]+$/, "");
+        if (mode === "insert") {
+          BS.canvas.insertMediaInsideContainer(target, asset.dataUrl, cleanAlt, asset.kind, fallbackIdx);
+          return;
+        }
+        if (mode === "replace-div" && target) {
+          BS.canvas.replaceDivWithMedia(target, asset.dataUrl, cleanAlt, asset.kind);
+          return;
+        }
+        if (mode === "set-bg" && target) {
+          BS.canvas.setDivBackgroundImage(target, asset.dataUrl, cleanAlt);
+          return;
+        }
+        const replaceEl = target || activeMediaTarget;
+        if (!replaceEl) return;
+        BS.canvas.applyMediaUrlToTarget(replaceEl, asset.dataUrl, cleanAlt, asset.kind);
       });
     }
 
@@ -1078,14 +1197,208 @@ ${customTokens}
     }
   }
 
-  // Hover-Safe Custom Right-Click Context Menu with 260ms Grace Timer on Add Submenu
+  // Hover-Safe Custom Right-Click Context Menu with Instant Search & 260ms Grace Timer
   function bindGlobalContextMenu() {
     if (!ctxMenuEl) return;
     const addWrap = document.getElementById("ctx-add-wrap");
     const addTrigger = document.getElementById("ctx-add-trigger");
     const addSubmenu = document.getElementById("ctx-add-submenu");
+    const searchInp = document.getElementById("ctx-search-input");
+    const searchRes = document.getElementById("ctx-search-results");
+    const defaultBody = document.getElementById("ctx-default-body");
+    const openCmdBtn = document.getElementById("ctx-open-cmd");
     let ctxInsertIdx = -1;
     let subHideTimer = null;
+    let searchActiveIdx = 0;
+    let currentSearchMatches = [];
+
+    function closeCtxMenu() {
+      ctxMenuEl.hidden = true;
+      if (addSubmenu) addSubmenu.hidden = true;
+      if (searchInp) searchInp.value = "";
+      if (searchRes) { searchRes.hidden = true; searchRes.innerHTML = ""; }
+      if (defaultBody) defaultBody.hidden = false;
+    }
+
+    function buildCtxSearchPool() {
+      const hasSec = !!BS.state.selectedSecId;
+      const pool = [];
+      if (ctxMediaTarget) {
+        pool.push({
+          title: "Upload / replace media",
+          cat: "Media",
+          tags: "image photo video swap upload",
+          icon: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M8 10.5V3M4.75 6L8 2.75 11.25 6M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          run: () => BS.canvas.openDirectMediaUpload(ctxMediaTarget)
+        });
+        pool.push({
+          title: "Choose from Image Library",
+          cat: "Media",
+          tags: "image photo gallery library swap",
+          icon: BS.BLOCK_ICONS.figure,
+          run: () => {
+            const target = ctxMediaTarget;
+            BS.openImageLibrary((src, alt) => BS.canvas.applyMediaUrlToTarget(target, src, alt, "image"));
+          }
+        });
+      }
+      if (ctxDivTarget) {
+        pool.push({
+          title: "Replace area with image",
+          cat: "Replace",
+          tags: "div box area replace image photo upload swap",
+          icon: BS.BLOCK_ICONS.figure,
+          run: () => BS.canvas.openReplaceDivUpload(ctxDivTarget, false)
+        });
+        pool.push({
+          title: "Replace area from library",
+          cat: "Replace",
+          tags: "div box area replace image photo gallery library swap",
+          icon: BS.BLOCK_ICONS["image-cards"],
+          run: () => {
+            const divEl = ctxDivTarget;
+            BS.openImageLibrary((src, alt) => BS.canvas.replaceDivWithMedia(divEl, src, alt, "image"));
+          }
+        });
+        pool.push({
+          title: "Set area background image",
+          cat: "Style",
+          tags: "div background image photo cover wallpaper upload",
+          icon: BS.BLOCK_ICONS.figure,
+          run: () => BS.canvas.openReplaceDivUpload(ctxDivTarget, true)
+        });
+      }
+      pool.push({
+        title: "Add image here (upload)",
+        cat: "Insert",
+        tags: "image photo picture upload insert section",
+        icon: BS.BLOCK_ICONS.figure,
+        run: () => BS.canvas.openInsertMediaUpload(ctxContainerTarget, "image/*,.svg", ctxInsertIdx)
+      });
+      pool.push({
+        title: "Add image from library",
+        cat: "Insert",
+        tags: "image photo gallery library insert",
+        icon: BS.BLOCK_ICONS["image-cards"],
+        run: () => {
+          const container = ctxContainerTarget;
+          const idx = ctxInsertIdx;
+          BS.openImageLibrary((src, alt) => BS.canvas.insertMediaInsideContainer(container, src, alt, "image", idx));
+        }
+      });
+      pool.push({
+        title: "Add video here (upload)",
+        cat: "Insert",
+        tags: "video mp4 webm upload media insert",
+        icon: BS.BLOCK_ICONS.video,
+        run: () => BS.canvas.openInsertMediaUpload(ctxContainerTarget, "video/*,.mp4,.webm", ctxInsertIdx)
+      });
+      if (hasSec) {
+        const id = BS.state.selectedSecId;
+        pool.push(
+          { title: "Duplicate section", cat: "Section", tags: "copy clone", icon: BS.BLOCK_ICONS.container, run: () => BS.canvas.duplicateSection(id) },
+          { title: "Copy section", cat: "Section", tags: "clipboard", icon: BS.BLOCK_ICONS.container, run: () => BS.canvas.copySelectedSection() },
+          { title: "Move up", cat: "Section", tags: "reorder", icon: BS.BLOCK_ICONS.divider, run: () => BS.canvas.moveSection(id, -1) },
+          { title: "Move down", cat: "Section", tags: "reorder", icon: BS.BLOCK_ICONS.divider, run: () => BS.canvas.moveSection(id, 1) },
+          { title: "Edit HTML", cat: "Code", tags: "source markup", icon: BS.BLOCK_ICONS["code-block"], run: () => BS.workspace.openPanel("code") },
+          { title: "Hide / show section", cat: "Section", tags: "visibility toggle", icon: BS.BLOCK_ICONS.container, run: () => { const sec = getSection(id); if (sec) { sec.style.display = sec.style.display === "none" ? "" : "none"; BS.canvas.syncHTMLFromDOM(true); } } },
+          { title: "Delete section", cat: "Section", tags: "remove trash", icon: BS.BLOCK_ICONS.divider, run: () => BS.canvas.deleteSection(id) }
+        );
+      }
+      if (BS.state.copiedSectionHTML) {
+        pool.push({ title: "Paste below", cat: "Section", tags: "clipboard", icon: BS.BLOCK_ICONS.container, run: () => BS.canvas.pasteSectionBelow() });
+      }
+      pool.push({ title: "Master theme", cat: "Theme", tags: "color palette font", icon: BS.BLOCK_ICONS["svg-block"], run: () => BS.app.openMasterThemeModal() });
+
+      BS.TOOL_CATEGORIES.forEach((cat) => {
+        cat.items.forEach((item) => {
+          pool.push({
+            title: item.name,
+            cat: cat.short || cat.name,
+            tags: `${item.tags || ""} ${item.desc || ""} ${cat.name}`,
+            icon: BS.BLOCK_ICONS[item.id] || BS.BLOCK_ICONS.container,
+            run: () => BS.canvas.insertBlock(item.id, ctxInsertIdx)
+          });
+        });
+      });
+      return pool;
+    }
+
+    function renderCtxSearch(query) {
+      if (!searchRes || !defaultBody) return;
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) {
+        searchRes.hidden = true;
+        searchRes.innerHTML = "";
+        defaultBody.hidden = false;
+        currentSearchMatches = [];
+        return;
+      }
+      defaultBody.hidden = true;
+      if (addSubmenu) addSubmenu.hidden = true;
+      const pool = buildCtxSearchPool();
+      currentSearchMatches = pool
+        .filter((it) => it.title.toLowerCase().includes(q) || it.cat.toLowerCase().includes(q) || (it.tags || "").toLowerCase().includes(q))
+        .slice(0, 14);
+      searchActiveIdx = 0;
+      searchRes.innerHTML = "";
+      if (currentSearchMatches.length === 0) {
+        searchRes.innerHTML = `<div class="ctx-sub-cat" style="padding:10px 8px;">No matches for "${BS.esc(query)}"</div>`;
+        searchRes.hidden = false;
+        return;
+      }
+      currentSearchMatches.forEach((item, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "menu-item menu-item-icon" + (idx === searchActiveIdx ? " is-active" : "");
+        b.setAttribute("role", "option");
+        b.innerHTML = `${item.icon}<span class="menu-item-title">${BS.esc(item.title)}</span><span class="ctx-result-cat">${BS.esc(item.cat)}</span>`;
+        b.addEventListener("mouseenter", () => {
+          searchActiveIdx = idx;
+          searchRes.querySelectorAll(".menu-item").forEach((el, i) => el.classList.toggle("is-active", i === idx));
+        });
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          closeCtxMenu();
+          item.run();
+        });
+        searchRes.appendChild(b);
+      });
+      searchRes.hidden = false;
+    }
+
+    if (searchInp) {
+      searchInp.addEventListener("click", (e) => e.stopPropagation());
+      searchInp.addEventListener("input", () => renderCtxSearch(searchInp.value));
+      searchInp.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" && currentSearchMatches.length) {
+          e.preventDefault();
+          searchActiveIdx = (searchActiveIdx + 1) % currentSearchMatches.length;
+          searchRes.querySelectorAll(".menu-item").forEach((el, i) => el.classList.toggle("is-active", i === searchActiveIdx));
+        } else if (e.key === "ArrowUp" && currentSearchMatches.length) {
+          e.preventDefault();
+          searchActiveIdx = (searchActiveIdx - 1 + currentSearchMatches.length) % currentSearchMatches.length;
+          searchRes.querySelectorAll(".menu-item").forEach((el, i) => el.classList.toggle("is-active", i === searchActiveIdx));
+        } else if (e.key === "Enter" && currentSearchMatches.length) {
+          e.preventDefault();
+          const chosen = currentSearchMatches[searchActiveIdx];
+          if (chosen) { closeCtxMenu(); chosen.run(); }
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeCtxMenu();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          closeCtxMenu();
+          BS.audit.openCommandPalette();
+        }
+      });
+    }
+
+    openCmdBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCtxMenu();
+      BS.audit.openCommandPalette();
+    });
 
     function buildAddSubmenu() {
       if (!addSubmenu) return;
@@ -1139,6 +1452,25 @@ ${customTokens}
       });
     }
 
+    function resolveInsertContainer(el) {
+      if (!el || !rootEl || !rootEl.contains(el)) return null;
+      const card = el.closest(".bs-card, .bs-img-card-body, .bs-frame");
+      if (card && rootEl.contains(card)) return card;
+      const splitCol = el.closest(".bs-split > div, .bs-cols-adjustable > div, .bs-bento-grid > div, .bs-grid-2 > div, .bs-grid-3 > div");
+      if (splitCol && rootEl.contains(splitCol)) return splitCol;
+      const sec = el.closest("#canvas-root > [data-sec-id]");
+      if (!sec) return null;
+      return sec.querySelector(":scope > .bs-inner") || sec;
+    }
+
+    function resolveClickedDiv(el) {
+      if (!el || !rootEl || !rootEl.contains(el)) return null;
+      const box = el.closest("div, article, figure");
+      if (box && box !== rootEl && rootEl.contains(box)) return box;
+      const sec = el.closest("#canvas-root > [data-sec-id]");
+      return sec || null;
+    }
+
     document.addEventListener("contextmenu", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       e.preventDefault();
@@ -1147,8 +1479,16 @@ ${customTokens}
       const sec = e.target.closest("#canvas-root > [data-sec-id]");
       const sections = rootEl ? Array.from(rootEl.querySelectorAll(":scope > [data-sec-id]")) : [];
       ctxMediaTarget = resolveMediaTarget(e.target);
+      ctxContainerTarget = resolveInsertContainer(e.target);
+      ctxDivTarget = resolveClickedDiv(e.target);
       const ctxMediaGroup = document.getElementById("ctx-media-group");
       if (ctxMediaGroup) ctxMediaGroup.hidden = !ctxMediaTarget;
+      const ctxInsertGroup = document.getElementById("ctx-insert-media-group");
+      if (ctxInsertGroup) ctxInsertGroup.hidden = false;
+      ["ctx-replace-div-upload", "ctx-replace-div-library", "ctx-set-bg-upload"].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.hidden = !ctxDivTarget;
+      });
       if (sec) { BS.canvas.selectSection(sec.dataset.secId, e.target); ctxInsertIdx = sections.indexOf(sec) + 1; }
       else ctxInsertIdx = sections.length;
 
@@ -1156,23 +1496,28 @@ ${customTokens}
       ctxMenuEl.querySelectorAll("[data-ctx]").forEach((btn) => {
         const act = btn.dataset.ctx;
         if (act === "media-upload" || act === "media-library") btn.disabled = !ctxMediaTarget;
+        else if (act === "replace-div-upload" || act === "replace-div-library" || act === "set-bg-upload") btn.disabled = !ctxDivTarget;
+        else if (act === "insert-image-upload" || act === "insert-image-library" || act === "insert-video-upload") btn.disabled = false;
         else if (act === "paste") btn.disabled = !BS.state.copiedSectionHTML;
         else if (act === "master-theme") btn.disabled = false;
         else btn.disabled = !hasSec;
       });
 
-      const x = Math.min(window.innerWidth - 230, Math.max(8, e.clientX));
-      const y = Math.min(window.innerHeight - 350, Math.max(54, e.clientY));
+      const x = Math.min(window.innerWidth - 260, Math.max(8, e.clientX));
+      const y = Math.min(window.innerHeight - 520, Math.max(54, e.clientY));
       ctxMenuEl.style.left = `${x}px`;
       ctxMenuEl.style.top = `${y}px`;
       if (addSubmenu) addSubmenu.hidden = true;
+      if (searchInp) searchInp.value = "";
+      if (searchRes) { searchRes.hidden = true; searchRes.innerHTML = ""; }
+      if (defaultBody) defaultBody.hidden = false;
       ctxMenuEl.hidden = false;
+      requestAnimationFrame(() => searchInp?.focus());
     });
 
     document.addEventListener("click", (e) => {
       if (ctxMenuEl && !ctxMenuEl.hidden && !ctxMenuEl.contains(e.target)) {
-        ctxMenuEl.hidden = true;
-        if (addSubmenu) addSubmenu.hidden = true;
+        closeCtxMenu();
       }
     });
 
@@ -1180,12 +1525,38 @@ ${customTokens}
       btn.addEventListener("click", () => {
         const id = BS.state.selectedSecId;
         const act = btn.dataset.ctx;
-        ctxMenuEl.hidden = true;
-        if (addSubmenu) addSubmenu.hidden = true;
+        closeCtxMenu();
         if (act === "media-upload" && ctxMediaTarget) { BS.canvas.openDirectMediaUpload(ctxMediaTarget); return; }
         if (act === "media-library" && ctxMediaTarget) {
           const target = ctxMediaTarget;
           BS.openImageLibrary((src, alt) => BS.canvas.applyMediaUrlToTarget(target, src, alt, "image"));
+          return;
+        }
+        if (act === "replace-div-upload" && ctxDivTarget) {
+          BS.canvas.openReplaceDivUpload(ctxDivTarget, false);
+          return;
+        }
+        if (act === "replace-div-library" && ctxDivTarget) {
+          const divEl = ctxDivTarget;
+          BS.openImageLibrary((src, alt) => BS.canvas.replaceDivWithMedia(divEl, src, alt, "image"));
+          return;
+        }
+        if (act === "set-bg-upload" && ctxDivTarget) {
+          BS.canvas.openReplaceDivUpload(ctxDivTarget, true);
+          return;
+        }
+        if (act === "insert-image-upload") {
+          BS.canvas.openInsertMediaUpload(ctxContainerTarget, "image/*,.svg", ctxInsertIdx);
+          return;
+        }
+        if (act === "insert-video-upload") {
+          BS.canvas.openInsertMediaUpload(ctxContainerTarget, "video/*,.mp4,.webm", ctxInsertIdx);
+          return;
+        }
+        if (act === "insert-image-library") {
+          const container = ctxContainerTarget;
+          const idx = ctxInsertIdx;
+          BS.openImageLibrary((src, alt) => BS.canvas.insertMediaInsideContainer(container, src, alt, "image", idx));
           return;
         }
         if (act === "master-theme") { BS.app.openMasterThemeModal(); return; }
