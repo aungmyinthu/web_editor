@@ -484,7 +484,7 @@
         sec("Two-column reading layout", "essay", `
           <div class="bs-inner bs-split bs-split-40-60" id="essay" style="align-items:start;">
             <aside class="bs-card" style="position:sticky;top:24px;">
-              <h3 contenteditable="true">In this issue</h3>
+              <h2 style="font-size:18px;" contenteditable="true">In this issue</h2>
               <p style="font-size:14px;" contenteditable="true">Written by Clara Bergstrom. Estimated reading time: 8 minutes.</p>
               <ul class="bs-footer-links">
                 <li><a href="#essay" contenteditable="true">1. Measure and rhythm</a></li>
@@ -629,7 +629,7 @@
         sec("Contact footer", "footer", `
           <div class="bs-inner bs-nav-row" id="contact">
             <div>
-              <h3 style="margin-bottom:4px;" contenteditable="true">Let us build something thoughtful</h3>
+              <h2 style="font-size:20px;margin-bottom:4px;" contenteditable="true">Let us build something thoughtful</h2>
               <p style="margin:0;font-size:14px;" contenteditable="true">hello@devonpark.studio</p>
             </div>
             <a href="#top" class="bs-btn bs-btn-primary" contenteditable="true">Book intro call</a>
@@ -781,6 +781,7 @@
 
         sec("Product showcase", "products", `
           <div class="bs-inner" id="collection">
+            <h2 style="margin-bottom:20px;" contenteditable="true">Collection objects</h2>
             <div class="bs-grid-2">
               <div class="bs-card">
                 <div class="bs-media-box" style="aspect-ratio:4/3;margin-bottom:16px;">${svgArchitecture("Vessel 01 Stoneware", "#e5e1d8")}</div>
@@ -867,7 +868,7 @@
         sec("Starter hero", "hero", `
           <div class="bs-inner w-900">
             <h1 contenteditable="true">Start shaping your page</h1>
-            <p style="max-width:54ch;" contenteditable="true">Drag categorized blocks from the left tools panel or open the live HTML editor to author semantic markup directly.</p>
+            <p style="max-width:54ch;" contenteditable="true">Drag categorized components from the left library or open the live HTML editor to author semantic markup directly.</p>
             <div class="bs-actions">
               <a href="#section-1" class="bs-btn bs-btn-primary" contenteditable="true">Primary action</a>
             </div>

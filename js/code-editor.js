@@ -6,7 +6,7 @@
 
   const BS = (window.BeStudio = window.BeStudio || {});
 
-  let activeScope = "selected"; // selected | page | css | js | dom
+  let activeScope = "selected";
   let softWrap = true;
   let findOpen = false;
   let syncTimer = null;
@@ -53,8 +53,7 @@
         </div>
       `;
 
-      const scopeBtns = container.querySelectorAll("[data-code-scope]");
-      scopeBtns.forEach((b) => {
+      container.querySelectorAll("[data-code-scope]").forEach((b) => {
         b.addEventListener("click", () => {
           activeScope = b.dataset.codeScope;
           this.mount(container);
@@ -72,7 +71,6 @@
         return;
       }
 
-      // Populate editor value
       ta.value = getSourceForScope(activeScope);
       updateGutter(ta, gutter);
 
@@ -80,7 +78,6 @@
         if (gutter) gutter.scrollTop = ta.scrollTop;
       });
 
-      // Tab auto-indent
       ta.addEventListener("keydown", (e) => {
         if (e.key === "Tab") {
           e.preventDefault();
@@ -92,7 +89,6 @@
         }
       });
 
-      // Two-way live sync with 250ms debounce + malformed HTML safety guard
       ta.addEventListener("input", () => {
         updateGutter(ta, gutter);
         clearTimeout(syncTimer);
@@ -101,7 +97,6 @@
         }, 250);
       });
 
-      // Actions
       container.querySelector('[data-code-act="format"]').addEventListener("click", () => {
         if (activeScope === "selected" || activeScope === "page") {
           ta.value = prettifyHTML(ta.value);
@@ -123,19 +118,16 @@
         e.target.textContent = softWrap ? "Wrap: on" : "Wrap: off";
       });
 
-      const replaceBtn = container.querySelector("[data-find-go]");
-      if (replaceBtn) {
-        replaceBtn.addEventListener("click", () => {
-          const q = container.querySelector("[data-find-q]")?.value || "";
-          const r = container.querySelector("[data-find-r]")?.value || "";
-          if (!q) return;
-          const count = ta.value.split(q).length - 1;
-          ta.value = ta.value.split(q).join(r);
-          updateGutter(ta, gutter);
-          applyCodeToCanvas(activeScope, ta.value, consoleEl);
-          BS.toast(`Replaced ${count} occurrence${count === 1 ? "" : "s"}`);
-        });
-      }
+      container.querySelector("[data-find-go]")?.addEventListener("click", () => {
+        const q = container.querySelector("[data-find-q]")?.value || "";
+        const r = container.querySelector("[data-find-r]")?.value || "";
+        if (!q) return;
+        const count = ta.value.split(q).length - 1;
+        ta.value = ta.value.split(q).join(r);
+        updateGutter(ta, gutter);
+        applyCodeToCanvas(activeScope, ta.value, consoleEl);
+        BS.toast(`Replaced ${count} occurrence${count === 1 ? "" : "s"}`);
+      });
     },
 
     refreshOpenEditors() {
@@ -156,19 +148,13 @@
       const sec = getSelectedSection();
       if (!sec) return "<!-- Select a section on the canvas to inspect its markup -->";
       const clone = sec.cloneNode(true);
-      clone.classList.remove("is-selected");
+      clone.classList.remove("is-selected", "has-nested-selection");
       clone.querySelectorAll("[data-el-selected]").forEach((n) => n.removeAttribute("data-el-selected"));
       return prettifyHTML(clone.outerHTML);
     }
-    if (scope === "page") {
-      return prettifyHTML(BS.state.project.html || "");
-    }
-    if (scope === "css") {
-      return BS.state.project.customCSS || "/* Custom page CSS rules */\n";
-    }
-    if (scope === "js") {
-      return BS.state.project.customJS || "// Custom vanilla JavaScript (runs in Preview and Export)\n";
-    }
+    if (scope === "page") return prettifyHTML(BS.state.project.html || "");
+    if (scope === "css") return BS.state.project.customCSS || "/* Custom page CSS rules */\n";
+    if (scope === "js") return BS.state.project.customJS || "// Custom vanilla JavaScript (runs in Preview and Export)\n";
     return "";
   }
 
@@ -185,7 +171,6 @@
       }
 
       if (scope === "js") {
-        // Syntax check via Function constructor without executing
         try {
           new Function(value);
           BS.state.project.customJS = value;
@@ -198,7 +183,6 @@
         return;
       }
 
-      // Malformed HTML safety check
       const guard = validateHtmlMarkup(value);
       if (!guard.ok) {
         setConsole(consoleEl, guard.message, true);
@@ -240,14 +224,10 @@
     if (!html || !html.trim()) return { ok: true };
     const openScripts = (html.match(/<script\b/gi) || []).length;
     const closeScripts = (html.match(/<\/script>/gi) || []).length;
-    if (openScripts !== closeScripts) {
-      return { ok: false, message: "Unclosed <script> tag detected. Sync paused safely." };
-    }
+    if (openScripts !== closeScripts) return { ok: false, message: "Unclosed <script> tag detected. Sync paused safely." };
     const openAngles = (html.match(/</g) || []).length;
     const closeAngles = (html.match(/>/g) || []).length;
-    if (openAngles !== closeAngles) {
-      return { ok: false, message: "Incomplete tag bracket (< or >). Sync paused until closed." };
-    }
+    if (openAngles !== closeAngles) return { ok: false, message: "Incomplete tag bracket (< or >). Sync paused until closed." };
     return { ok: true };
   }
 
@@ -289,11 +269,10 @@
     return out.join("\n");
   }
 
-  // Structured DOM & Attributes Inspector Sub-Tab
   function renderDomAttrInspector(wrap, consoleEl) {
     const el = BS.state.selectedEl;
     if (!el) {
-      wrap.innerHTML = `<p class="panel-muted">Select an element on the canvas to inspect and edit its DOM attributes.</p>`;
+      wrap.innerHTML = `<div class="empty-state-box"><p class="panel-muted">Select an element on the canvas to inspect and edit its DOM attributes.</p></div>`;
       return;
     }
     const tag = el.tagName.toLowerCase();
@@ -307,7 +286,7 @@
         </div>
         <div class="field-row">
           <label class="field-label" for="dom-class">Class tokens</label>
-          <input type="text" id="dom-class" class="field-input mono-nums" value="${BS.esc(el.className.replace(/\bis-selected\b/g, "").trim())}">
+          <input type="text" id="dom-class" class="field-input mono-nums" value="${BS.esc(el.className.replace(/\b(is-selected|has-nested-selection)\b/g, "").trim())}">
         </div>
         <div class="field-row">
           <label class="field-label" for="dom-aria">aria-label</label>
@@ -349,7 +328,8 @@
     bindAttr("#dom-id", (v) => { if (v) el.id = v; else el.removeAttribute("id"); });
     bindAttr("#dom-class", (v) => {
       const keepSel = el.classList.contains("is-selected");
-      el.className = v + (keepSel ? " is-selected" : "");
+      const keepNest = el.classList.contains("has-nested-selection");
+      el.className = v + (keepSel ? " is-selected" : "") + (keepNest ? " has-nested-selection" : "");
     });
     bindAttr("#dom-aria", (v) => { if (v) el.setAttribute("aria-label", v); else el.removeAttribute("aria-label"); });
     bindAttr("#dom-cursor", (v) => { if (v) el.setAttribute("data-cursor", v); else el.removeAttribute("data-cursor"); });

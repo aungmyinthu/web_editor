@@ -1,5 +1,6 @@
 /* ==========================================================================
-   beStudio Pro: Application Bootstrap, Top Bar Controls & Global Shortcuts
+   beStudio Pro: Application Bootstrap, App Settings Modal, Master Theme Modal,
+   Dedicated Dark/Light Toggle & Global Shortcuts
    ========================================================================== */
 (function () {
   "use strict";
@@ -8,24 +9,20 @@
 
   BS.app = {
     async init() {
-      applyEditorTheme(BS.state.editorTheme);
+      applyEditorSettings();
 
-      // Initialize subsystems
       BS.canvas.init();
       BS.formatting.init();
       BS.codeEditor.init();
       BS.panels.init();
       BS.audit.init();
 
-      // Load persisted IndexedDB data
       await loadPersistedWorkspace();
-
-      // Init workspace docks & floating panels
       BS.workspace.init();
 
-      // Render project into canvas
       BS.canvas.renderProject();
       BS.canvas.setViewport(1280);
+      BS.canvas.fitToScreen();
       BS.pushHistory("initial");
 
       syncTopBarUI();
@@ -58,34 +55,59 @@
 
       if (root) {
         if (mode === "preview") {
-          root.querySelectorAll("[contenteditable]").forEach((n) => {
-            n.dataset.wasEditable = "1";
-            n.removeAttribute("contenteditable");
-          });
+          root.querySelectorAll("[contenteditable]").forEach((n) => { n.dataset.wasEditable = "1"; n.removeAttribute("contenteditable"); });
           document.getElementById("canvas-selection-bar")?.setAttribute("hidden", "");
+          document.getElementById("canvas-el-tag")?.setAttribute("hidden", "");
           document.getElementById("floating-format-bar")?.setAttribute("hidden", "");
-          // Execute custom JS safely in preview
+          BS.canvas.setZoom(1);
           if (BS.state.project.customJS && BS.state.project.customJS.trim()) {
             try { new Function(BS.state.project.customJS)(); } catch (e) { BS.toast(`Preview JS error: ${e.message}`); }
           }
         } else {
-          root.querySelectorAll("[data-was-editable]").forEach((n) => {
-            n.setAttribute("contenteditable", "true");
-            n.removeAttribute("data-was-editable");
-          });
+          root.querySelectorAll("[data-was-editable]").forEach((n) => { n.setAttribute("contenteditable", "true"); n.removeAttribute("data-was-editable"); });
           BS.canvas.selectSection(BS.state.selectedSecId);
         }
       }
       BS.playSound("click");
     },
 
+    toggleFocusCanvas() {
+      BS.state.focusCanvas = !BS.state.focusCanvas;
+      document.getElementById("app")?.classList.toggle("is-focus-canvas", BS.state.focusCanvas);
+      const exitPill = document.getElementById("btn-exit-focus");
+      if (exitPill) exitPill.hidden = !BS.state.focusCanvas;
+      BS.workspace.render();
+      BS.emit("workspace:resized");
+      BS.playSound("click");
+      BS.toast(BS.state.focusCanvas ? "Focus canvas mode enabled" : "Focus canvas mode off");
+    },
+
+    openPreviewTab() {
+      const blob = new Blob([BS.exportStandaloneHTML()], { type: "text/html;charset=utf-8" });
+      window.open(URL.createObjectURL(blob), "_blank", "noopener");
+      BS.toast("Opened live preview in new tab");
+    },
+
     toggleEditorTheme() {
       const next = BS.state.editorTheme === "dark" ? "light" : "dark";
       BS.state.editorTheme = next;
       localStorage.setItem("bs_editor_theme", next);
-      applyEditorTheme(next);
+      applyEditorSettings();
+      syncTopBarUI();
       BS.playSound("click");
-      BS.toast(`Editor chrome: ${next}`);
+      BS.toast(`Editor mode: ${next}`);
+    },
+
+    setEditorFont(fontName) {
+      const clean = String(fontName || "Inter").trim();
+      if (!clean) return;
+      if (!["Inter", "Plus Jakarta Sans", "JetBrains Mono", "system-ui"].includes(clean)) {
+        BS.loadGoogleFont(clean, false);
+      }
+      BS.state.editorFont = clean;
+      localStorage.setItem("bs_editor_font", clean);
+      applyEditorSettings();
+      BS.toast(`Editor UI font: ${clean}`);
     },
 
     toggleCanvasTheme() {
@@ -100,20 +122,36 @@
       syncTopBarUI();
       BS.workspace.refreshPanel("tokens");
       BS.playSound("click");
-      BS.toast(`Canvas theme: ${next}`);
+      BS.toast(`Page canvas: ${next}`);
+    },
+
+    openAppSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      const body = document.getElementById("settings-modal-body");
+      if (!modal || !body) return;
+      modal.hidden = false;
+      renderAppSettingsModal(body);
+    },
+
+    openMasterThemeModal() {
+      const modal = document.getElementById("master-theme-modal");
+      const body = document.getElementById("master-theme-modal-body");
+      if (!modal || !body) return;
+      modal.hidden = false;
+      BS.panels.renderMasterTheme(body, true);
     },
 
     loadTemplate(templateId, createNewProject = false) {
       const tpl = BS.getTemplate(templateId);
       const look = BS.LOOKS.find((l) => l.id === tpl.look) || BS.LOOKS[0];
-      const base = {
+      BS.state.project = {
+        ...BS.state.project,
         id: createNewProject ? BS.uid("proj") : BS.state.project.id,
         title: tpl.name,
         templateId: tpl.id,
         canvasTheme: tpl.theme,
         look: look.id,
         tokens: { ...look.tokens },
-        fontPairing: "jakarta-inter",
         customCSS: "",
         customJS: "",
         cursor: { mode: "none", lerp: 0.18 },
@@ -121,7 +159,6 @@
         versions: createNewProject ? [] : (BS.state.project.versions || []),
         updatedAt: Date.now()
       };
-      BS.state.project = base;
       BS.state.selectedSecId = null;
       BS.state.selectedEl = null;
       BS.canvas.renderProject();
@@ -142,8 +179,133 @@
     }
   };
 
-  function applyEditorTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+  function applyEditorSettings() {
+    const html = document.documentElement;
+    html.setAttribute("data-theme", BS.state.editorTheme === "light" ? "light" : "dark");
+    html.setAttribute("data-accent", BS.state.editorAccent || "graphite");
+    html.setAttribute("data-density", BS.state.editorDensity || "comfortable");
+    const font = BS.state.editorFont || "Inter";
+    if (!["Inter", "Plus Jakarta Sans", "JetBrains Mono", "system-ui"].includes(font)) {
+      BS.loadGoogleFont(font, false);
+    }
+    const fontStack = font === "system-ui"
+      ? 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+      : `"${font}", "Inter", system-ui, sans-serif`;
+    html.style.setProperty("--font-ui", fontStack);
+  }
+
+  function renderAppSettingsModal(body) {
+    const curTheme = BS.state.editorTheme;
+    const curAccent = BS.state.editorAccent;
+    const curDensity = BS.state.editorDensity;
+    const curFont = BS.state.editorFont || "Inter";
+    const uiFontPresets = ["Inter", "Plus Jakarta Sans", "DM Sans", "Manrope", "IBM Plex Sans", "Space Grotesk", "Outfit", "system-ui"];
+
+    body.innerHTML = `
+      <div class="panel-section">
+        <div class="panel-heading"><span>Editor theme &amp; appearance</span></div>
+        <div class="field-row-inline">
+          <span class="field-label">Color mode</span>
+          <div class="segmented">
+            <button type="button" class="segmented-btn ${curTheme === "dark" ? "is-active" : ""}" data-set-theme="dark">Dark</button>
+            <button type="button" class="segmented-btn ${curTheme === "light" ? "is-active" : ""}" data-set-theme="light">Light</button>
+          </div>
+        </div>
+        <div class="field-row-inline">
+          <span class="field-label">Calm neutral tone</span>
+          <div class="segmented">
+            ${[
+              ["graphite", "Graphite"],
+              ["stone", "Warm stone"],
+              ["slate", "Cool slate"],
+              ["sage", "Sage"]
+            ].map(([id, lbl]) => `<button type="button" class="segmented-btn ${curAccent === id ? "is-active" : ""}" data-set-accent="${id}">${lbl}</button>`).join("")}
+          </div>
+        </div>
+        <div class="field-row-inline">
+          <span class="field-label">Control density</span>
+          <div class="segmented">
+            <button type="button" class="segmented-btn ${curDensity === "comfortable" ? "is-active" : ""}" data-set-density="comfortable">Comfortable</button>
+            <button type="button" class="segmented-btn ${curDensity === "compact" ? "is-active" : ""}" data-set-density="compact">Compact</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-heading"><span>Editor UI typography</span></div>
+        <div class="field-row">
+          <label class="field-label" for="set-ui-font">Interface font family</label>
+          <select id="set-ui-font" class="field-select">
+            ${uiFontPresets.map((f) => `<option value="${f}" ${curFont === f ? "selected" : ""}>${f === "system-ui" ? "System UI" : f}</option>`).join("")}
+            ${!uiFontPresets.includes(curFont) ? `<option value="${BS.esc(curFont)}" selected>${BS.esc(curFont)} (Google Font)</option>` : ""}
+          </select>
+        </div>
+        <div class="field-row">
+          <label class="field-label" for="set-custom-ui-font">Or load any Google Font for the Editor UI</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="set-custom-ui-font" class="field-input" placeholder="Type any Google Font name (e.g. Geist, Sora, Rubik)">
+            <button type="button" class="pill-btn pill-btn-primary pill-btn-sm" id="set-apply-ui-font">Apply font</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-heading"><span>Workspace tools &amp; diagnostics</span></div>
+        <div class="field-row-inline">
+          <span class="field-label">Micro-sounds (Web Audio clicks)</span>
+          <input type="checkbox" id="set-sound" ${BS.state.soundEnabled ? "checked" : ""}>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button type="button" class="pill-btn pill-btn-sm" id="set-open-master">Open Master webpage theme</button>
+          <button type="button" class="pill-btn pill-btn-sm" id="set-run-audit">Run accessibility audit</button>
+          <button type="button" class="pill-btn pill-btn-sm" id="set-focus-mode">Focus canvas mode (Ctrl+\\)</button>
+          <button type="button" class="pill-btn pill-btn-sm" id="set-reset-layout">Reset workspace layout</button>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-set-theme]").forEach((b) => b.addEventListener("click", () => {
+      BS.state.editorTheme = b.dataset.setTheme;
+      localStorage.setItem("bs_editor_theme", BS.state.editorTheme);
+      applyEditorSettings(); renderAppSettingsModal(body); BS.playSound("click");
+    }));
+
+    body.querySelectorAll("[data-set-accent]").forEach((b) => b.addEventListener("click", () => {
+      BS.state.editorAccent = b.dataset.setAccent;
+      localStorage.setItem("bs_editor_accent", BS.state.editorAccent);
+      applyEditorSettings(); renderAppSettingsModal(body); BS.playSound("click");
+    }));
+
+    body.querySelectorAll("[data-set-density]").forEach((b) => b.addEventListener("click", () => {
+      BS.state.editorDensity = b.dataset.setDensity;
+      localStorage.setItem("bs_editor_density", BS.state.editorDensity);
+      applyEditorSettings(); renderAppSettingsModal(body); BS.playSound("click");
+    }));
+
+    body.querySelector("#set-ui-font").addEventListener("change", (e) => {
+      BS.app.setEditorFont(e.target.value);
+      renderAppSettingsModal(body);
+    });
+
+    const applyCustomFont = () => {
+      const val = body.querySelector("#set-custom-ui-font").value.trim();
+      if (!val) return;
+      BS.app.setEditorFont(val);
+      renderAppSettingsModal(body);
+    };
+    body.querySelector("#set-apply-ui-font").addEventListener("click", applyCustomFont);
+    body.querySelector("#set-custom-ui-font").addEventListener("keydown", (e) => { if (e.key === "Enter") applyCustomFont(); });
+
+    body.querySelector("#set-sound").addEventListener("change", (e) => {
+      BS.state.soundEnabled = e.target.checked;
+      if (BS.state.soundEnabled) BS.playSound("snap");
+    });
+
+    const closeModal = () => { const m = document.getElementById("settings-modal"); if (m) m.hidden = true; };
+    body.querySelector("#set-open-master").addEventListener("click", () => { closeModal(); BS.app.openMasterThemeModal(); });
+    body.querySelector("#set-run-audit").addEventListener("click", () => { closeModal(); BS.audit.runAuditModal(); });
+    body.querySelector("#set-focus-mode").addEventListener("click", () => { closeModal(); BS.app.toggleFocusCanvas(); });
+    body.querySelector("#set-reset-layout").addEventListener("click", () => { closeModal(); BS.workspace.resetLayout(); });
   }
 
   async function loadPersistedWorkspace() {
@@ -176,11 +338,8 @@
     const vCount = Math.max(1, (BS.state.project.versions || []).length);
     if (verPill) verPill.textContent = `v${vCount}`;
 
-    const isLight = BS.state.project.canvasTheme === "light";
-    const cDot = document.getElementById("canvas-theme-dot");
-    const cLbl = document.getElementById("canvas-theme-label");
-    if (cDot) cDot.classList.toggle("is-light", isLight);
-    if (cLbl) cLbl.textContent = isLight ? "Canvas light" : "Canvas dark";
+    const cChipLbl = document.getElementById("canvas-theme-chip-lbl");
+    if (cChipLbl) cChipLbl.textContent = BS.state.project.canvasTheme === "light" ? "Page light" : "Page dark";
   }
 
   function renderProjectsModal(tab) {
@@ -188,9 +347,7 @@
     const modal = document.getElementById("projects-modal");
     if (!body || !modal) return;
 
-    modal.querySelectorAll("[data-proj-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.projTab === tab);
-    });
+    modal.querySelectorAll("[data-proj-tab]").forEach((btn) => btn.classList.toggle("is-active", btn.dataset.projTab === tab));
 
     if (tab === "templates") {
       body.innerHTML = `<div class="templates-grid" id="tpl-grid"></div>`;
@@ -202,7 +359,7 @@
           <div class="template-preview ${tpl.theme === "light" ? "is-light" : "is-dark"}">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span style="font-size:11px;font-weight:500;">${BS.esc(tpl.name)}</span>
-              <span style="font-size:10px;opacity:0.6;">${tpl.theme}</span>
+              <span style="font-size:10px;opacity:0.65;">${tpl.theme}</span>
             </div>
             <div class="template-mini-lines">
               <div class="template-mini-bar" style="width:74%;"></div>
@@ -216,21 +373,14 @@
             <button type="button" class="pill-btn pill-btn-primary pill-btn-sm" data-use-tpl="${tpl.id}">Use template</button>
           </div>
         `;
-        card.querySelector("[data-use-tpl]").addEventListener("click", () => {
-          modal.hidden = true;
-          BS.app.loadTemplate(tpl.id, true);
-        });
+        card.querySelector("[data-use-tpl]").addEventListener("click", () => { modal.hidden = true; BS.app.loadTemplate(tpl.id, true); });
         grid.appendChild(card);
       });
       return;
     }
 
-    // Saved Projects tab
     const list = BS.state.projectsIndex || [];
-    if (list.length === 0) {
-      body.innerHTML = `<p class="panel-muted">No saved projects yet.</p>`;
-      return;
-    }
+    if (list.length === 0) { body.innerHTML = `<div class="empty-state-box"><p class="panel-muted">No saved projects yet.</p></div>`; return; }
 
     body.innerHTML = "";
     list.forEach((proj) => {
@@ -238,10 +388,7 @@
       row.className = "version-card";
       const isCur = proj.id === BS.state.project.id;
       row.innerHTML = `
-        <div class="version-top">
-          <span class="version-name">${BS.esc(proj.title || "Untitled")} ${isCur ? "(active)" : ""}</span>
-          <span class="layer-tag">${proj.canvasTheme || "dark"}</span>
-        </div>
+        <div class="version-top"><span class="version-name">${BS.esc(proj.title || "Untitled")} ${isCur ? "(active)" : ""}</span><span class="layer-tag">${proj.canvasTheme || "dark"}</span></div>
         <div class="version-meta">Updated ${new Date(proj.updatedAt || Date.now()).toLocaleString()}</div>
         <div class="version-actions">
           <button type="button" class="pill-btn pill-btn-sm" data-open-p>Open project</button>
@@ -268,92 +415,76 @@
   }
 
   function bindTopBarControls() {
+    document.getElementById("btn-toggle-left")?.addEventListener("click", () => BS.workspace.toggleDockCollapsed("left"));
+    document.getElementById("btn-toggle-right")?.addEventListener("click", () => BS.workspace.toggleDockCollapsed("right"));
     document.getElementById("btn-projects")?.addEventListener("click", () => BS.app.openProjectsModal("templates"));
     document.getElementById("btn-version-pill")?.addEventListener("click", () => BS.workspace.openPanel("versions"));
 
     const titleInp = document.getElementById("site-title-input");
-    titleInp?.addEventListener("input", () => {
-      BS.state.project.title = titleInp.value;
-      BS.scheduleSave();
-    });
+    titleInp?.addEventListener("input", () => { BS.state.project.title = titleInp.value; BS.scheduleSave(); });
 
-    // Mode switcher
-    document.querySelectorAll("#mode-switcher [data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => BS.app.setMode(btn.dataset.mode));
-    });
+    document.querySelectorAll("#mode-switcher [data-mode]").forEach((btn) => btn.addEventListener("click", () => BS.app.setMode(btn.dataset.mode)));
 
-    // Viewport switcher
     document.querySelectorAll("#viewport-switcher [data-vp]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#viewport-switcher [data-vp]").forEach((b) => b.classList.toggle("is-active", b === btn));
         BS.canvas.setViewport(Number(btn.dataset.vp));
+        BS.canvas.fitToScreen();
         BS.playSound("click");
       });
     });
 
-    document.getElementById("vp-width-input")?.addEventListener("change", (e) => {
-      BS.canvas.setViewport(Number(e.target.value));
+    document.getElementById("vp-width-input")?.addEventListener("change", (e) => BS.canvas.setViewport(Number(e.target.value)));
+
+    // Zoom & Canvas bar
+    document.getElementById("btn-zoom-in")?.addEventListener("click", () => BS.canvas.setZoom((BS.state.zoom || 1) + 0.1));
+    document.getElementById("btn-zoom-out")?.addEventListener("click", () => BS.canvas.setZoom((BS.state.zoom || 1) - 0.1));
+    document.getElementById("btn-zoom-reset")?.addEventListener("click", () => {
+      if (Math.abs((BS.state.zoom || 1) - 1) < 0.02) BS.canvas.fitToScreen(); else BS.canvas.setZoom(1);
     });
+    document.getElementById("btn-zoom-fit")?.addEventListener("click", () => BS.canvas.fitToScreen());
+    document.getElementById("btn-zoom-100")?.addEventListener("click", () => BS.canvas.setZoom(1));
+    document.getElementById("btn-grid-toggle")?.addEventListener("click", () => BS.canvas.toggleGrid());
+    document.getElementById("btn-canvas-theme-chip")?.addEventListener("click", () => BS.app.toggleCanvasTheme());
 
     document.getElementById("btn-undo")?.addEventListener("click", () => BS.undo());
     document.getElementById("btn-redo")?.addEventListener("click", () => BS.redo());
     document.getElementById("btn-cmd-palette")?.addEventListener("click", () => BS.audit.openCommandPalette());
-    document.getElementById("btn-audit")?.addEventListener("click", () => BS.audit.runAuditModal());
 
-    const soundBtn = document.getElementById("btn-sound");
-    soundBtn?.addEventListener("click", () => {
-      BS.state.soundEnabled = !BS.state.soundEnabled;
-      soundBtn.setAttribute("aria-pressed", BS.state.soundEnabled ? "true" : "false");
-      soundBtn.title = BS.state.soundEnabled ? "Micro-sounds on" : "Micro-sounds off";
-      if (BS.state.soundEnabled) BS.playSound("snap");
-      BS.toast(BS.state.soundEnabled ? "Micro-sounds enabled" : "Micro-sounds muted");
-    });
+    // Dedicated Dark/Light Mode Toggle (ONLY toggles dark/light chrome)
+    document.getElementById("btn-theme-toggle")?.addEventListener("click", () => BS.app.toggleEditorTheme());
 
-    document.getElementById("btn-canvas-theme")?.addEventListener("click", () => BS.app.toggleCanvasTheme());
-    document.getElementById("btn-editor-theme")?.addEventListener("click", () => BS.app.toggleEditorTheme());
-    document.getElementById("btn-reset-layout")?.addEventListener("click", () => BS.workspace.resetLayout());
+    // Master Theme Guide & App Settings Modals
+    document.getElementById("btn-master-theme")?.addEventListener("click", () => BS.app.openMasterThemeModal());
+    document.getElementById("btn-app-settings")?.addEventListener("click", () => BS.app.openAppSettingsModal());
+    document.getElementById("btn-exit-focus")?.addEventListener("click", () => BS.app.toggleFocusCanvas());
 
-    // Export Popover Menu
+    // Export Popover
     const expTrigger = document.getElementById("btn-export-trigger");
     const expMenu = document.getElementById("export-menu");
     expTrigger?.addEventListener("click", (e) => {
       e.stopPropagation();
-      const open = expMenu.hidden;
-      expMenu.hidden = !open;
-      expTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+      const willOpen = expMenu.hidden;
+      expMenu.hidden = !willOpen;
+      expTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
     document.addEventListener("click", () => {
-      if (expMenu && !expMenu.hidden) {
-        expMenu.hidden = true;
-        expTrigger?.setAttribute("aria-expanded", "false");
-      }
+      if (expMenu && !expMenu.hidden) { expMenu.hidden = true; expTrigger?.setAttribute("aria-expanded", "false"); }
     });
 
     document.getElementById("btn-export-html")?.addEventListener("click", () => BS.exporter.downloadHTML());
     document.getElementById("btn-export-zip")?.addEventListener("click", () => BS.exporter.downloadZIP());
+    document.getElementById("btn-preview-tab")?.addEventListener("click", () => BS.app.openPreviewTab());
     document.getElementById("btn-copy-html")?.addEventListener("click", () => BS.exporter.copyCleanHTML());
 
-    // Modal close buttons & backdrop clicks
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const m = document.getElementById(btn.dataset.closeModal);
-        if (m) m.hidden = true;
-      });
+      btn.addEventListener("click", () => { const m = document.getElementById(btn.dataset.closeModal); if (m) m.hidden = true; });
     });
-
-    document.querySelectorAll(".modal-backdrop").forEach((m) => {
-      m.addEventListener("click", (e) => {
-        if (e.target === m) m.hidden = true;
-      });
-    });
-
-    document.querySelectorAll("[data-proj-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => renderProjectsModal(btn.dataset.projTab));
-    });
+    document.querySelectorAll(".modal-backdrop").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m) m.hidden = true; }));
+    document.querySelectorAll("[data-proj-tab]").forEach((btn) => btn.addEventListener("click", () => renderProjectsModal(btn.dataset.projTab)));
   }
 
   function bindGlobalEvents() {
-    // Sync panels on state changes
     BS.on("selection:change", () => {
       BS.workspace.refreshPanel("inspector");
       BS.workspace.refreshPanel("format");
@@ -361,78 +492,54 @@
       BS.workspace.refreshPanel("layers");
       BS.codeEditor.refreshOpenEditors();
     });
-
-    BS.on("canvas:mutated", () => {
-      BS.workspace.refreshPanel("layers");
-      BS.codeEditor.refreshOpenEditors();
-    });
-
-    BS.on("project:restored", () => {
-      BS.canvas.renderProject();
-      syncTopBarUI();
-      BS.workspace.refreshAllVisible();
-      BS.codeEditor.refreshOpenEditors();
-    });
-
-    BS.on("project:switched", () => {
-      syncTopBarUI();
-      BS.workspace.refreshAllVisible();
-    });
-
+    BS.on("canvas:mutated", () => { BS.workspace.refreshPanel("layers"); BS.codeEditor.refreshOpenEditors(); });
+    BS.on("recent-blocks:change", () => BS.workspace.refreshPanel("tools"));
+    BS.on("project:restored", () => { BS.canvas.renderProject(); syncTopBarUI(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
+    BS.on("project:switched", () => { syncTopBarUI(); BS.workspace.refreshAllVisible(); });
     BS.on("canvas-theme:change", syncTopBarUI);
     BS.on("versions:change", syncTopBarUI);
     BS.on("assets:change", () => BS.workspace.refreshPanel("assets"));
-
     BS.on("history:change", ({ canUndo, canRedo }) => {
-      const u = document.getElementById("btn-undo");
-      const r = document.getElementById("btn-redo");
-      if (u) u.disabled = !canUndo;
-      if (r) r.disabled = !canRedo;
+      const u = document.getElementById("btn-undo"), r = document.getElementById("btn-redo");
+      if (u) u.disabled = !canUndo; if (r) r.disabled = !canRedo;
     });
 
-    // Global Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
       const mod = e.metaKey || e.ctrlKey;
-      if (mod && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        BS.audit.openCommandPalette();
-      } else if (mod && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        BS.createVersion();
-      } else if (mod && !e.shiftKey && e.key.toLowerCase() === "z" && !isTextInput(e.target)) {
-        e.preventDefault();
-        BS.undo();
-      } else if (mod && e.shiftKey && e.key.toLowerCase() === "z" && !isTextInput(e.target)) {
-        e.preventDefault();
-        BS.redo();
-      } else if (e.key === "Escape") {
-        document.querySelectorAll(".modal-backdrop").forEach((m) => { m.hidden = true; });
+      const inInput = isTextInput(e.target);
+
+      if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); BS.audit.openCommandPalette(); }
+      else if (mod && e.key === "\\") { e.preventDefault(); BS.app.toggleFocusCanvas(); }
+      else if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); BS.createVersion(); }
+      else if (mod && !e.shiftKey && e.key.toLowerCase() === "z" && !inInput) { e.preventDefault(); BS.undo(); }
+      else if (mod && e.shiftKey && e.key.toLowerCase() === "z" && !inInput) { e.preventDefault(); BS.redo(); }
+      else if (mod && e.key.toLowerCase() === "d" && !inInput && BS.state.selectedSecId) { e.preventDefault(); BS.canvas.duplicateSection(BS.state.selectedSecId); }
+      else if (mod && e.key.toLowerCase() === "c" && !inInput && BS.state.selectedSecId && !window.getSelection()?.toString()) { e.preventDefault(); BS.canvas.copySelectedSection(); }
+      else if (mod && e.key.toLowerCase() === "v" && !inInput && BS.state.copiedSectionHTML) { e.preventDefault(); BS.canvas.pasteSectionBelow(); }
+      else if ((e.key === "Delete" || e.key === "Backspace") && !inInput && BS.state.selectedSecId && BS.state.selectedEl?.dataset?.secId) { e.preventDefault(); BS.canvas.deleteSection(BS.state.selectedSecId); }
+      else if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop, .popover-menu").forEach((m) => { m.hidden = true; });
+        BS.colorPicker.close();
       }
     });
   }
 
   function isTextInput(el) {
-    if (!el) return false;
-    return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable;
+    return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
   }
 
   function bindFileInputs() {
     document.getElementById("asset-file-input")?.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      for (const f of files) await BS.ingestDroppedFile(f, false);
+      for (const f of Array.from(e.target.files || [])) await BS.ingestDroppedFile(f, false);
       e.target.value = "";
     });
-
     document.getElementById("ext-file-input")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const html = await file.text();
-      await BS.installExtensionHTML(file.name.replace(/\.html?$/i, ""), html);
+      await BS.installExtensionHTML(file.name.replace(/\.html?$/i, ""), await file.text());
       e.target.value = "";
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    BS.app.init();
-  });
+  document.addEventListener("DOMContentLoaded", () => BS.app.init());
 })();

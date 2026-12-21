@@ -1,12 +1,11 @@
 /* ==========================================================================
-   beStudio Pro: Core State Store, IndexedDB VFS, Undo/Redo, Sound & Utilities
+   beStudio Pro: Core State Store, Google Fonts Loader, Master Theme & VFS
    ========================================================================== */
 (function () {
   "use strict";
 
   const BS = (window.BeStudio = window.BeStudio || {});
 
-  // Event Bus
   const listeners = new Map();
   BS.on = function (evt, fn) {
     if (!listeners.has(evt)) listeners.set(evt, new Set());
@@ -21,12 +20,10 @@
     });
   };
 
-  // Unique ID generator
   BS.uid = function (prefix = "id") {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   };
 
-  // Escape HTML helper
   BS.esc = function (str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -35,7 +32,62 @@
       .replace(/"/g, "&quot;");
   };
 
-  // Looks Presets definitions
+  // Curated Google Fonts quick library + dynamic loader for ANY Google Font
+  BS.POPULAR_GOOGLE_FONTS = [
+    "Inter",
+    "Plus Jakarta Sans",
+    "DM Sans",
+    "Manrope",
+    "Space Grotesk",
+    "IBM Plex Sans",
+    "Instrument Serif",
+    "Newsreader",
+    "Lora",
+    "Playfair Display",
+    "Fraunces",
+    "Outfit",
+    "Syne",
+    "JetBrains Mono",
+    "IBM Plex Mono"
+  ];
+
+  const loadedFonts = new Set(["Inter", "Plus Jakarta Sans", "JetBrains Mono"]);
+
+  BS.loadGoogleFont = function (rawName, addToProject = true) {
+    const name = String(rawName || "").trim();
+    if (!name) return null;
+    if (!loadedFonts.has(name)) {
+      const slug = encodeURIComponent(name).replace(/%20/g, "+");
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?family=${slug}:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap`;
+      link.dataset.googleFont = name;
+      document.head.appendChild(link);
+      loadedFonts.add(name);
+    }
+    if (addToProject) {
+      const list = BS.state.project.googleFonts || [];
+      if (!list.includes(name)) {
+        list.push(name);
+        BS.state.project.googleFonts = list;
+        BS.scheduleSave();
+      }
+    }
+    BS.emit("fonts:loaded", name);
+    return name;
+  };
+
+  BS.getAvailableFonts = function () {
+    const set = new Set([
+      "Inter",
+      "Plus Jakarta Sans",
+      "JetBrains Mono",
+      ...(BS.state.project.googleFonts || []),
+      ...(BS.state.assets || []).filter((a) => a.kind === "font").map((a) => a.fontFamily)
+    ]);
+    return Array.from(set).filter(Boolean);
+  };
+
   BS.LOOKS = [
     {
       id: "monochrome-dark",
@@ -46,9 +98,9 @@
         "--c-surface": "#141417",
         "--c-surface-alt": "#1c1c21",
         "--c-border": "#27272d",
-        "--c-text": "#f4f4f6",
-        "--c-text-muted": "#9b9ba6",
-        "--c-primary": "#f4f4f6",
+        "--c-text": "#e4e4e7",
+        "--c-text-muted": "#9898a2",
+        "--c-primary": "#e4e4e7",
         "--c-primary-ink": "#111113",
         "--c-radius": "16px"
       }
@@ -62,10 +114,10 @@
         "--c-surface": "#ffffff",
         "--c-surface-alt": "#efefe9",
         "--c-border": "#e1e1da",
-        "--c-text": "#151517",
+        "--c-text": "#18181b",
         "--c-text-muted": "#61616a",
-        "--c-primary": "#151517",
-        "--c-primary-ink": "#ffffff",
+        "--c-primary": "#18181b",
+        "--c-primary-ink": "#fafaf9",
         "--c-radius": "14px"
       }
     },
@@ -94,9 +146,9 @@
         "--c-surface": "#f7f7f7",
         "--c-surface-alt": "#ededed",
         "--c-border": "#d4d4d4",
-        "--c-text": "#111111",
+        "--c-text": "#141414",
         "--c-text-muted": "#555555",
-        "--c-primary": "#d9381e",
+        "--c-primary": "#c93b22",
         "--c-primary-ink": "#ffffff",
         "--c-radius": "4px"
       }
@@ -110,7 +162,7 @@
         "--c-surface": "#15211b",
         "--c-surface-alt": "#1d2d25",
         "--c-border": "#283c32",
-        "--c-text": "#edf2ee",
+        "--c-text": "#e4ebe6",
         "--c-text-muted": "#9ab0a3",
         "--c-primary": "#c9e2c5",
         "--c-primary-ink": "#0e1612",
@@ -126,12 +178,25 @@
     { id: "mono-tech", label: "JetBrains Mono + Inter", display: '"JetBrains Mono", ui-monospace, monospace', body: '"Inter", system-ui, sans-serif' }
   ];
 
-  // Application State
+  function loadJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }
+    catch (_) { return fallback; }
+  }
+
   BS.state = {
     editorTheme: localStorage.getItem("bs_editor_theme") || "dark",
-    mode: "edit", // edit | code | preview
+    editorAccent: localStorage.getItem("bs_editor_accent") || "graphite",
+    editorDensity: localStorage.getItem("bs_editor_density") || "comfortable",
+    editorFont: localStorage.getItem("bs_editor_font") || "Inter",
+    mode: "edit",
     viewport: 1280,
+    zoom: 1,
+    gridVisible: false,
+    focusCanvas: false,
     soundEnabled: false,
+    copiedSectionHTML: null,
+    recentBlocks: loadJson("bs_recent_blocks", []),
+    recentColors: loadJson("bs_recent_colors", []),
     project: {
       id: "proj_default",
       title: "Meridian Cloud",
@@ -139,6 +204,17 @@
       canvasTheme: "dark",
       look: "monochrome-dark",
       tokens: { ...BS.LOOKS[0].tokens },
+      customPalette: [],
+      masterGuide: {
+        displayFont: "Plus Jakarta Sans",
+        bodyFont: "Inter",
+        monoFont: "JetBrains Mono",
+        baseSize: 16,
+        lineHeight: 1.6,
+        sectionPadY: 64,
+        containerWidth: 1080
+      },
+      googleFonts: ["Inter", "Plus Jakarta Sans", "JetBrains Mono"],
       fontPairing: "jakarta-inter",
       customCSS: "",
       customJS: "",
@@ -155,6 +231,14 @@
     dirHandle: null
   };
 
+  BS.recordRecentBlock = function (blockId) {
+    const list = (BS.state.recentBlocks || []).filter((id) => id !== blockId);
+    list.unshift(blockId);
+    BS.state.recentBlocks = list.slice(0, 4);
+    try { localStorage.setItem("bs_recent_blocks", JSON.stringify(BS.state.recentBlocks)); } catch (_) {}
+    BS.emit("recent-blocks:change");
+  };
+
   // Undo / Redo Stack
   const history = { past: [], future: [], limit: 50, paused: false };
 
@@ -163,6 +247,7 @@
     const snap = JSON.stringify({
       html: BS.state.project.html,
       tokens: BS.state.project.tokens,
+      masterGuide: BS.state.project.masterGuide,
       customCSS: BS.state.project.customCSS,
       customJS: BS.state.project.customJS,
       look: BS.state.project.look,
@@ -179,8 +264,7 @@
     if (history.past.length <= 1) return;
     const current = history.past.pop();
     history.future.push(current);
-    const prev = JSON.parse(history.past[history.past.length - 1]);
-    applySnapshot(prev);
+    applySnapshot(JSON.parse(history.past[history.past.length - 1]));
     BS.toast("Undid last change");
   };
 
@@ -196,15 +280,11 @@
     history.paused = true;
     Object.assign(BS.state.project, snap);
     BS.emit("project:restored", BS.state.project);
-    BS.emit("history:change", {
-      canUndo: history.past.length > 1,
-      canRedo: history.future.length > 0
-    });
+    BS.emit("history:change", { canUndo: history.past.length > 1, canRedo: history.future.length > 0 });
     history.paused = false;
     BS.scheduleSave();
   }
 
-  // Toast Notifications
   BS.toast = function (message) {
     const stack = document.getElementById("toast-stack");
     if (!stack) return;
@@ -219,7 +299,6 @@
     }, 2400);
   };
 
-  // Web Audio Micro-Sounds (Zero assets, opt-in)
   let audioCtx = null;
   BS.playSound = function (kind = "click") {
     if (!BS.state.soundEnabled) return;
@@ -238,12 +317,9 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
       osc.start(now);
       osc.stop(now + 0.055);
-    } catch (_) {
-      // Ignore audio errors if blocked
-    }
+    } catch (_) {}
   };
 
-  // WCAG Contrast Calculator
   function hexToRgb(hex) {
     if (!hex || typeof hex !== "string") return [0, 0, 0];
     let h = hex.trim().replace("#", "");
@@ -264,12 +340,9 @@
   BS.contrastRatio = function (hex1, hex2) {
     const l1 = luminance(hex1);
     const l2 = luminance(hex2);
-    const bright = Math.max(l1, l2);
-    const dark = Math.min(l1, l2);
-    return Number(((bright + 0.05) / (dark + 0.05)).toFixed(2));
+    return Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2));
   };
 
-  // IndexedDB Virtual Workspace
   const DB_NAME = "beStudioProVFS";
   const DB_VER = 1;
   let dbPromise = null;
@@ -294,10 +367,7 @@
   BS.vfs = {
     async put(store, item) {
       const db = await openDB();
-      if (!db) {
-        try { localStorage.setItem(`bs_${store}_${item.id}`, JSON.stringify(item)); } catch (_) {}
-        return;
-      }
+      if (!db) { try { localStorage.setItem(`bs_${store}_${item.id}`, JSON.stringify(item)); } catch (_) {} return; }
       return new Promise((res) => {
         const tx = db.transaction(store, "readwrite");
         tx.objectStore(store).put(item);
@@ -327,44 +397,45 @@
     }
   };
 
-  // Auto-save scheduler
+  function setSaveBadge(status, label) {
+    const pill = document.getElementById("save-status");
+    if (!pill) return;
+    pill.classList.remove("is-saved", "is-unsaved", "is-saving", "is-error");
+    pill.classList.add(`is-${status}`);
+    const lbl = pill.querySelector(".status-label");
+    if (lbl) lbl.textContent = label;
+  }
+
   let saveTimer = null;
   BS.scheduleSave = function () {
-    const pill = document.getElementById("save-status");
-    if (pill) {
-      pill.classList.add("is-saving");
-      const lbl = pill.querySelector(".status-label");
-      if (lbl) lbl.textContent = "Saving...";
-    }
+    setSaveBadge("unsaved", "Unsaved");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
-      BS.state.project.updatedAt = Date.now();
-      await BS.vfs.put("projects", BS.state.project);
+      setSaveBadge("saving", "Saving...");
       try {
-        localStorage.setItem("bs_last_project_id", BS.state.project.id);
-      } catch (_) {}
-      // Refresh index
-      const all = await BS.vfs.getAll("projects");
-      BS.state.projectsIndex = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      if (pill) {
-        pill.classList.remove("is-saving");
-        const lbl = pill.querySelector(".status-label");
-        if (lbl) lbl.textContent = "Saved";
+        BS.state.project.updatedAt = Date.now();
+        await BS.vfs.put("projects", BS.state.project);
+        try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
+        const all = await BS.vfs.getAll("projects");
+        BS.state.projectsIndex = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (BS.state.dirHandle && BS.exportStandaloneHTML) {
+          try {
+            const fh = await BS.state.dirHandle.getFileHandle("index.html", { create: true });
+            const writable = await fh.createWritable();
+            await writable.write(BS.exportStandaloneHTML());
+            await writable.close();
+          } catch (_) {}
+        }
+        setSaveBadge("saved", "Saved");
+        BS.emit("project:saved", BS.state.project);
+      } catch (err) {
+        console.error("[BeStudio save error]", err);
+        setSaveBadge("error", "Save error");
+        BS.toast("Could not save workspace changes");
       }
-      // Optional Local Disk Sync
-      if (BS.state.dirHandle && BS.exportStandaloneHTML) {
-        try {
-          const fh = await BS.state.dirHandle.getFileHandle("index.html", { create: true });
-          const writable = await fh.createWritable();
-          await writable.write(BS.exportStandaloneHTML());
-          await writable.close();
-        } catch (_) {}
-      }
-      BS.emit("project:saved", BS.state.project);
-    }, 350);
+    }, 420);
   };
 
-  // Version Snapshots
   BS.createVersion = function (label) {
     const root = document.getElementById("canvas-root");
     const secCount = root ? root.querySelectorAll(":scope > [data-sec-id]").length : 0;
@@ -378,6 +449,7 @@
       sectionCount: secCount,
       html: BS.state.project.html,
       tokens: { ...BS.state.project.tokens },
+      masterGuide: { ...(BS.state.project.masterGuide || {}) },
       customCSS: BS.state.project.customCSS,
       customJS: BS.state.project.customJS,
       look: BS.state.project.look,

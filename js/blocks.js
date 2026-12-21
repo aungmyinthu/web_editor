@@ -1,5 +1,6 @@
 /* ==========================================================================
-   beStudio Pro: Categorized Authoring Tools Library (6 Categories, 26 Blocks)
+   beStudio Pro: Categorized Authoring Tools Library (6 Categories, 27 Blocks)
+   With 16px vector icons and synonym keywords for fast component discovery.
    ========================================================================== */
 (function () {
   "use strict";
@@ -24,15 +25,47 @@
 
   BS.placeholderSvg = placeholderSvg;
 
+  BS.BLOCK_ICONS = {
+    navbar: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="3.5" rx="1" stroke="currentColor" stroke-width="1.25"/><path d="M2 10.5h12M2 13h7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    container: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.25"/></svg>',
+    split: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="5.2" height="10" rx="1.2" stroke="currentColor" stroke-width="1.25"/><rect x="8.8" y="3" width="5.2" height="10" rx="1.2" stroke="currentColor" stroke-width="1.25"/></svg>',
+    divider: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M6 4.5L8 2.5l2 2M6 11.5L8 13.5l2-2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    footer: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="9.5" width="12" height="3.5" rx="1" stroke="currentColor" stroke-width="1.25"/><path d="M2 4h12M2 6.5h8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    hero: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M4.5 6.5h7M6 9.5h4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    essay: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 7h10M3 10h8M3 13h6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    quote: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M3.5 5v6M6.5 5.5h6.5M6.5 8.5h5M6.5 11h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    faq: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="4" rx="1" stroke="currentColor" stroke-width="1.25"/><rect x="2.5" y="9" width="11" height="4" rx="1" stroke="currentColor" stroke-width="1.25"/></svg>',
+    timeline: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><circle cx="4" cy="4" r="1.5" stroke="currentColor" stroke-width="1.25"/><circle cx="4" cy="12" r="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M4 5.5v5M7.5 4h6M7.5 12h5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    figure: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M2.5 10l3-3 2.5 2.5 2-2 3.5 3M5 13.5h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    video: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M6.75 6v4l3.5-2-3.5-2z" fill="currentColor"/></svg>',
+    compare: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 2v12" stroke="currentColor" stroke-width="1.3"/></svg>',
+    gallery: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="1.75" y="4" width="5" height="8" rx="1" stroke="currentColor" stroke-width="1.25"/><rect x="8.25" y="4" width="6" height="8" rx="1" stroke="currentColor" stroke-width="1.25"/></svg>',
+    "svg-block": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.25"/><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.1"/></svg>',
+    pricing: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="3.5" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="6.25" y="2.5" width="3.5" height="11" rx="1" stroke="currentColor" stroke-width="1.25"/><rect x="10.5" y="3.5" width="3.5" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>',
+    comparison: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.2" stroke="currentColor" stroke-width="1.25"/><path d="M2 6.5h12M6.5 6.5v6.5M10.5 6.5v6.5" stroke="currentColor" stroke-width="1.15"/></svg>',
+    cta: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8" rx="4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    form: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="3.2" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="8" width="11" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>',
+    tabs: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 5.5h3.5V3.5H2v2zM6.5 5.5H10V3.5H6.5v2z" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="5.5" width="12" height="7.5" rx="1.2" stroke="currentColor" stroke-width="1.25"/></svg>',
+    metrics: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M3 12V8M7 12V5M11 12V9M14 12V3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    table: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.2" stroke="currentColor" stroke-width="1.25"/><path d="M2 6.3h12M2 9.6h12M6.5 3v10" stroke="currentColor" stroke-width="1.15"/></svg>',
+    meter: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="6.5" width="12" height="3" rx="1.5" stroke="currentColor" stroke-width="1.25"/><rect x="2.5" y="7" width="7.5" height="2" rx="1" fill="currentColor"/></svg>',
+    "code-block": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5.5 4.5L2.5 8l3 3.5M10.5 4.5l3 3.5-3 3.5M9 3.5l-2 9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "raw-html": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5 4.5L2 8l3 3.5M11 4.5L14 8l-3 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "scoped-css": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5.5 3C4 3 4 4.5 4 6c0 1.2-.8 2-1.5 2 .7 0 1.5.8 1.5 2 0 1.5 0 3 1.5 3M10.5 3C12 3 12 4.5 12 6c0 1.2.8 2 1.5 2-.7 0-1.5.8-1.5 2 0 1.5 0 3-1.5 3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    markdown: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M4.2 10V6l1.8 2 1.8-2v4M11 6v4m0 0l-1.5-1.5M11 10l1.5-1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
   BS.TOOL_CATEGORIES = [
     {
       id: "layout",
       name: "Layout & structure",
+      short: "Layout",
       items: [
         {
           id: "navbar",
           name: "Navigation bar",
           desc: "Sticky header with brand, links, and primary pill",
+          tags: "header menu topbar nav links",
           create: () => secWrap("Navigation bar", "navbar", `
             <div class="bs-inner bs-nav-row">
               <a href="#top" class="bs-brand" contenteditable="true">Meridian</a>
@@ -47,19 +80,21 @@
         },
         {
           id: "container",
-          name: "Container / section",
-          desc: "Configurable max-width band with clean rhythm",
+          name: "Container",
+          desc: "Configurable max-width section band with clean rhythm",
+          tags: "section box wrapper div band",
           create: () => secWrap("Container section", "container", `
             <div class="bs-inner w-900">
               <h2 contenteditable="true">Focused section container</h2>
-              <p contenteditable="true">Adjust max-width, vertical padding, and background surface role in the inspector panel to match your layout cadence.</p>
+              <p contenteditable="true">Adjust max-width, spacing box model, and background surface role in the Design inspector to match your layout cadence.</p>
             </div>
           `)
         },
         {
           id: "split",
-          name: "Multi-column split",
+          name: "Column split",
           desc: "Asymmetric 60/40 or 50/50 editorial column split",
+          tags: "columns grid two-column side-by-side",
           create: () => secWrap("Multi-column split", "split", `
             <div class="bs-inner bs-split bs-split-60-40">
               <div>
@@ -75,8 +110,9 @@
         },
         {
           id: "divider",
-          name: "Spacer & hairline divider",
-          desc: "Explicit vertical rhythm spacer with subtle 1px rule",
+          name: "Spacer & rule",
+          desc: "Explicit vertical rhythm spacer with subtle 1px hairline",
+          tags: "hr line separator gap space",
           create: () => secWrap("Spacer & divider", "divider", `
             <div class="bs-inner" style="padding: 12px 0;">
               <hr style="border:none;border-top:1px solid var(--c-border);margin:0;">
@@ -87,6 +123,7 @@
           id: "footer",
           name: "Footer",
           desc: "Multi-column sitemap, colophon, and links",
+          tags: "bottom sitemap links copyright",
           create: () => secWrap("Footer", "footer", `
             <div class="bs-inner bs-footer-grid">
               <div>
@@ -124,11 +161,13 @@
     {
       id: "editorial",
       name: "Content & editorial",
+      short: "Editorial",
       items: [
         {
           id: "hero",
           name: "Hero stage",
-          desc: "Editorial headline, subtitle, dual actions, and media frame",
+          desc: "Editorial headline, subtitle, dual actions, and badge",
+          tags: "banner intro headline above-the-fold",
           create: () => secWrap("Hero stage", "hero", `
             <div class="bs-inner w-900" style="text-align:center;">
               <div class="bs-pill"><span class="bs-pill-dot"></span><span contenteditable="true">Release 3.2 now available</span></div>
@@ -143,8 +182,9 @@
         },
         {
           id: "essay",
-          name: "Rich article / essay",
+          name: "Rich essay",
           desc: "Long-form 65ch reading column with semantic structure",
+          tags: "article blog prose text paragraph",
           create: () => secWrap("Editorial essay", "essay", `
             <div class="bs-inner bs-essay">
               <h2 contenteditable="true">Notes on durable interface craft</h2>
@@ -155,8 +195,9 @@
         },
         {
           id: "quote",
-          name: "Pull quote / testimonial",
-          desc: "Display quote with attribution and role",
+          name: "Pull quote",
+          desc: "Display testimonial quote with attribution and role",
+          tags: "testimonial blockquote review",
           create: () => secWrap("Pull quote", "quote", `
             <div class="bs-inner w-900">
               <blockquote class="bs-quote-block" style="margin:0;">
@@ -168,8 +209,9 @@
         },
         {
           id: "faq",
-          name: "Accordion / FAQ",
+          name: "FAQ accordion",
           desc: "Accessible expandable details list",
+          tags: "questions collapse disclosure details",
           create: () => secWrap("Accordion FAQ", "faq", `
             <div class="bs-inner w-900">
               <h2 contenteditable="true">Frequently asked questions</h2>
@@ -192,8 +234,9 @@
         },
         {
           id: "timeline",
-          name: "Timeline / changelog",
-          desc: "Chronological milestone list with tabular dates",
+          name: "Timeline",
+          desc: "Chronological changelog or milestone list with tabular dates",
+          tags: "changelog history roadmap dates",
           create: () => secWrap("Timeline changelog", "timeline", `
             <div class="bs-inner w-900">
               <h2 contenteditable="true">Release timeline</h2>
@@ -221,11 +264,13 @@
     {
       id: "media",
       name: "Media & visuals",
+      short: "Media",
       items: [
         {
           id: "figure",
-          name: "Responsive image / figure",
-          desc: "Aspect-locked figure with caption",
+          name: "Image figure",
+          desc: "Responsive aspect-locked image figure with caption",
+          tags: "photo picture visual graphic",
           create: () => secWrap("Responsive figure", "figure", `
             <div class="bs-inner w-900">
               <figure style="margin:0;">
@@ -237,8 +282,9 @@
         },
         {
           id: "video",
-          name: "Video / audio player",
-          desc: "Clean HTML5 media frame with minimal controls",
+          name: "Video player",
+          desc: "Clean HTML5 video or audio frame with minimal controls",
+          tags: "movie reel audio mp4 stream",
           create: () => secWrap("Media player", "video", `
             <div class="bs-inner w-900">
               <div class="bs-frame" style="padding:20px;">
@@ -248,7 +294,7 @@
                 </div>
                 <video controls muted playsinline style="width:100%;border-radius:10px;background:var(--c-surface-alt);aspect-ratio:16/9;">
                   <source src="" type="video/mp4">
-                  Your browser supports HTML5 video playback. Drop an .mp4 or .webm file onto the canvas to attach media.
+                  Drop an .mp4 or .webm file onto the canvas to attach media.
                 </video>
               </div>
             </div>
@@ -256,8 +302,9 @@
         },
         {
           id: "compare",
-          name: "Before / after compare",
-          desc: "Accessible drag and keyboard comparison slider",
+          name: "Before / after",
+          desc: "Accessible drag and keyboard image comparison slider",
+          tags: "slider diff split visual",
           create: () => secWrap("Before / after compare", "compare", `
             <div class="bs-inner w-900">
               <h2 contenteditable="true">Before and after refinement</h2>
@@ -277,8 +324,9 @@
         },
         {
           id: "gallery",
-          name: "Media gallery strip",
-          desc: "Snap-scrolling horizontal showcase strip",
+          name: "Media strip",
+          desc: "Snap-scrolling horizontal gallery showcase",
+          tags: "carousel showcase images strip",
           create: () => secWrap("Media gallery strip", "gallery", `
             <div class="bs-inner">
               <h2 contenteditable="true">Selected frames</h2>
@@ -293,8 +341,9 @@
         },
         {
           id: "svg-block",
-          name: "Inline SVG / icon block",
-          desc: "Editable vector diagram inheriting currentColor",
+          name: "Vector SVG",
+          desc: "Editable inline SVG emblem inheriting currentColor",
+          tags: "icon vector illustration logo",
           create: () => secWrap("Inline SVG block", "svg", `
             <div class="bs-inner w-680" style="text-align:center;">
               <div class="bs-card" style="display:inline-flex;flex-direction:column;align-items:center;gap:12px;">
@@ -313,11 +362,13 @@
     {
       id: "conversion",
       name: "Conversion & interactive",
+      short: "Interactive",
       items: [
         {
           id: "pricing",
-          name: "Pricing table & billing toggle",
-          desc: "Monthly/yearly pill switch with 3-tier comparison",
+          name: "Pricing tiers",
+          desc: "Monthly/yearly billing toggle with 3-tier comparison",
+          tags: "plans billing tiers cards subscription",
           create: () => secWrap("Pricing table", "pricing", `
             <div class="bs-inner" data-interactive="pricing">
               <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px;">
@@ -370,8 +421,9 @@
         },
         {
           id: "comparison",
-          name: "Feature comparison matrix",
+          name: "Feature matrix",
           desc: "Bordered comparison table with horizontal scroll wrapper",
+          tags: "compare matrix checklist table",
           create: () => secWrap("Feature comparison", "comparison", `
             <div class="bs-inner">
               <h2 contenteditable="true">Plan comparison</h2>
@@ -393,8 +445,9 @@
         },
         {
           id: "cta",
-          name: "Call-to-action banner",
+          name: "CTA banner",
           desc: "High-contrast inverted conversion band",
+          tags: "call to action signup button conversion",
           create: () => secWrap("Call-to-action banner", "cta", `
             <div class="bs-inner w-900" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
               <div>
@@ -407,8 +460,9 @@
         },
         {
           id: "form",
-          name: "Contact & newsletter form",
-          desc: "Accessible form with inline validation and confirmation",
+          name: "Contact form",
+          desc: "Accessible contact or newsletter form with confirmation",
+          tags: "email input newsletter subscribe message",
           create: () => secWrap("Contact form", "form", `
             <div class="bs-inner bs-split">
               <div>
@@ -429,8 +483,9 @@
         },
         {
           id: "tabs",
-          name: "Interactive tabs",
+          name: "Tabs switcher",
           desc: "Peer panel switcher with segmented controls",
+          tags: "segmented panels switch view",
           create: () => secWrap("Interactive tabs", "tabs", `
             <div class="bs-inner w-900" data-interactive="tabs">
               <h2 contenteditable="true">Workflow stages</h2>
@@ -459,11 +514,13 @@
     {
       id: "data",
       name: "Data & metrics",
+      short: "Data",
       items: [
         {
           id: "metrics",
-          name: "KPI / metric strip",
-          desc: "Horizontal row of tabular figures with counter animation",
+          name: "KPI metrics",
+          desc: "Horizontal row of tabular figures with counters",
+          tags: "stats numbers kpi counter figures",
           create: () => secWrap("KPI metric strip", "metrics", `
             <div class="bs-inner bs-metrics-row" data-interactive="counters">
               <div class="bs-card"><div class="bs-metric-val" data-counter="99.98" data-suffix="%">99.98%</div><div class="bs-metric-label" contenteditable="true">Uptime reliability</div></div>
@@ -475,8 +532,9 @@
         },
         {
           id: "table",
-          name: "Sortable data table",
-          desc: "Click any column header to sort rows cleanly",
+          name: "Data table",
+          desc: "Sortable bordered table with horizontal scroll wrapper",
+          tags: "spreadsheet rows grid sort benchmarks",
           create: () => secWrap("Sortable data table", "table", `
             <div class="bs-inner">
               <h2 contenteditable="true">Performance benchmarks</h2>
@@ -497,8 +555,9 @@
         },
         {
           id: "meter",
-          name: "Progress & usage meter",
-          desc: "Accessible linear progress indicator",
+          name: "Progress bar",
+          desc: "Accessible linear progress or usage meter",
+          tags: "usage bar status indicator",
           create: () => secWrap("Progress meter", "meter", `
             <div class="bs-inner w-680">
               <div class="bs-card">
@@ -515,8 +574,9 @@
         },
         {
           id: "code-block",
-          name: "Code & JSON block",
-          desc: "Monospace code snippet with one-click copy button",
+          name: "Code block",
+          desc: "Monospace code or JSON block with one-click copy",
+          tags: "snippet pre json syntax copy",
           create: () => secWrap("Code snippet", "code-block", `
             <div class="bs-inner w-900">
               <div class="bs-code-card" data-interactive="copy-code">
@@ -539,11 +599,13 @@
     {
       id: "code",
       name: "Code & system",
+      short: "Code",
       items: [
         {
           id: "raw-html",
-          name: "Raw HTML embed",
-          desc: "Custom inline HTML or SVG container",
+          name: "Raw HTML",
+          desc: "Direct inline HTML or SVG snippet container",
+          tags: "embed custom markup html",
           create: () => secWrap("Raw HTML embed", "raw-html", `
             <div class="bs-inner w-900">
               <div class="bs-card">
@@ -554,8 +616,9 @@
         },
         {
           id: "scoped-css",
-          name: "Scoped CSS block",
+          name: "Scoped CSS",
           desc: "Section-scoped style rules tied to data-sec-id",
+          tags: "style stylesheet custom css",
           create: () => {
             const id = BS.uid("sec");
             return `<section class="bs-section" data-sec-id="${id}" data-sec-type="scoped-css" data-sec-label="Scoped CSS block">
@@ -571,8 +634,9 @@
         },
         {
           id: "markdown",
-          name: "Markdown block",
+          name: "Markdown",
           desc: "Compile Markdown prose into clean semantic HTML",
+          tags: "md docs documentation write",
           create: () => secWrap("Markdown block", "markdown", `
             <div class="bs-inner bs-essay">
               <h2 contenteditable="true">Markdown ready document</h2>
