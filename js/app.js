@@ -26,9 +26,26 @@
       BS.pushHistory("initial");
 
       syncTopBarUI();
+      renderPageTabs();
       bindTopBarControls();
       bindGlobalEvents();
       bindFileInputs();
+    },
+
+    toggleFullPageView() {
+      BS.state.fullPageView = !BS.state.fullPageView;
+      const app = document.getElementById("app");
+      const btn = document.getElementById("btn-fullpage-view");
+      const lbl = document.getElementById("fullpage-view-lbl");
+      if (app) app.classList.toggle("is-fullpage-view", BS.state.fullPageView);
+      if (btn) {
+        btn.classList.toggle("is-active", BS.state.fullPageView);
+        btn.setAttribute("aria-pressed", BS.state.fullPageView ? "true" : "false");
+      }
+      if (lbl) lbl.textContent = BS.state.fullPageView ? "Exit full page" : "Full page";
+      if (!BS.state.fullPageView) requestAnimationFrame(() => BS.canvas.fitToScreen());
+      else BS.emit("workspace:resized");
+      BS.playSound("click");
     },
 
     setMode(mode) {
@@ -157,6 +174,8 @@
         customCSS: "",
         customJS: "",
         cursor: { mode: "none", lerp: 0.18 },
+        pages: [{ id: "page_home", name: "Home", slug: "index", html: tpl.build() }],
+        activePageId: "page_home",
         html: tpl.build(),
         versions: createNewProject ? [] : (BS.state.project.versions || []),
         updatedAt: Date.now()
@@ -443,12 +462,81 @@
     });
   }
 
+  function renderPageTabs() {
+    const listEl = document.getElementById("page-tabs-list");
+    if (!listEl || !BS.pages) return;
+    const pages = BS.pages.getAll();
+    const activeId = BS.state.project.activePageId;
+    listEl.innerHTML = "";
+
+    pages.forEach((pg) => {
+      const isAct = pg.id === activeId;
+      const tab = document.createElement("div");
+      tab.className = `page-tab${isAct ? " is-active" : ""}`;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", isAct ? "true" : "false");
+      tab.dataset.pageId = pg.id;
+      tab.title = `Switch to ${pg.name} (/${pg.slug === "index" ? "" : pg.slug}) · double-click to rename`;
+
+      tab.innerHTML = `
+        <span class="page-tab-name">${BS.esc(pg.name)}</span>
+        <span class="page-tab-slug">/${BS.esc(pg.slug === "index" ? "" : pg.slug)}</span>
+        ${isAct ? `
+          <button type="button" class="page-tab-act" data-pg-act="rename" title="Rename page" aria-label="Rename page">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M11 2.5l2.5 2.5-8 8L3 13.5l.5-2.5 7.5-8.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="page-tab-act" data-pg-act="dup" title="Duplicate page" aria-label="Duplicate page">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.4" stroke="currentColor" stroke-width="1.35"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.35"/></svg>
+          </button>
+          ${pages.length > 1 ? `
+            <button type="button" class="page-tab-act is-danger" data-pg-act="del" title="Delete page" aria-label="Delete page">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+          ` : ""}
+        ` : ""}
+      `;
+
+      tab.addEventListener("click", (e) => {
+        const actBtn = e.target.closest("[data-pg-act]");
+        if (actBtn) {
+          e.stopPropagation();
+          const act = actBtn.dataset.pgAct;
+          if (act === "rename") {
+            const next = window.prompt("Rename page:", pg.name);
+            if (next && next.trim()) BS.pages.renamePage(pg.id, next.trim());
+          } else if (act === "dup") {
+            BS.pages.duplicatePage(pg.id);
+          } else if (act === "del") {
+            BS.pages.deletePage(pg.id);
+          }
+          return;
+        }
+        if (!isAct) BS.pages.switchPage(pg.id);
+      });
+
+      tab.addEventListener("dblclick", (e) => {
+        if (e.target.closest("[data-pg-act]")) return;
+        const next = window.prompt("Rename page:", pg.name);
+        if (next && next.trim()) BS.pages.renamePage(pg.id, next.trim());
+      });
+
+      listEl.appendChild(tab);
+    });
+  }
+
   function bindTopBarControls() {
     document.getElementById("btn-toggle-left")?.addEventListener("click", () => BS.workspace.toggleDockCollapsed("left"));
     document.getElementById("btn-toggle-right")?.addEventListener("click", () => BS.workspace.toggleDockCollapsed("right"));
     document.getElementById("btn-home")?.addEventListener("click", () => BS.home.open("recent"));
     document.getElementById("btn-projects")?.addEventListener("click", () => BS.app.openProjectsModal("templates"));
     document.getElementById("btn-version-pill")?.addEventListener("click", () => BS.workspace.openPanel("versions"));
+    document.getElementById("btn-add-page")?.addEventListener("click", () => {
+      const nextNum = (BS.pages?.getAll()?.length || 1) + 1;
+      const defaultNames = ["About", "Pricing", "Work", "Contact", "Journal"];
+      const suggestion = defaultNames[(nextNum - 2) % defaultNames.length] || `Page ${nextNum}`;
+      BS.pages.addPage(suggestion);
+    });
+    document.getElementById("btn-fullpage-view")?.addEventListener("click", () => BS.app.toggleFullPageView());
 
     const titleInp = document.getElementById("site-title-input");
     titleInp?.addEventListener("input", () => { BS.state.project.title = titleInp.value; BS.scheduleSave(); });
@@ -516,6 +604,7 @@
 
     document.getElementById("btn-export-html")?.addEventListener("click", () => BS.exporter.downloadHTML());
     document.getElementById("btn-export-zip")?.addEventListener("click", () => BS.exporter.downloadZIP());
+    document.getElementById("btn-export-json")?.addEventListener("click", () => BS.exporter.downloadProjectJSON());
     document.getElementById("btn-preview-tab")?.addEventListener("click", () => BS.app.openPreviewTab());
     document.getElementById("btn-copy-html")?.addEventListener("click", () => BS.exporter.copyCleanHTML());
 
@@ -536,8 +625,9 @@
     });
     BS.on("canvas:mutated", () => { BS.workspace.refreshPanel("layers"); BS.codeEditor.refreshOpenEditors(); });
     BS.on("recent-blocks:change", () => BS.workspace.refreshPanel("tools"));
-    BS.on("project:restored", () => { BS.canvas.renderProject(); syncTopBarUI(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
-    BS.on("project:switched", () => { syncTopBarUI(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
+    BS.on("project:restored", () => { BS.canvas.renderProject(); syncTopBarUI(); renderPageTabs(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
+    BS.on("project:switched", () => { syncTopBarUI(); renderPageTabs(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
+    BS.on("pages:change", () => { renderPageTabs(); syncTopBarUI(); });
     BS.on("canvas-theme:change", syncTopBarUI);
     BS.on("versions:change", syncTopBarUI);
     BS.on("assets:change", () => BS.workspace.refreshPanel("assets"));

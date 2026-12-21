@@ -55,7 +55,32 @@
     "code-block": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5.5 4.5L2.5 8l3 3.5M10.5 4.5l3 3.5-3 3.5M9 3.5l-2 9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     "raw-html": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5 4.5L2 8l3 3.5M11 4.5L14 8l-3 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     "scoped-css": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M5.5 3C4 3 4 4.5 4 6c0 1.2-.8 2-1.5 2 .7 0 1.5.8 1.5 2 0 1.5 0 3 1.5 3M10.5 3C12 3 12 4.5 12 6c0 1.2.8 2 1.5 2-.7 0-1.5.8-1.5 2 0 1.5 0 3-1.5 3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
-    markdown: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M4.2 10V6l1.8 2 1.8-2v4M11 6v4m0 0l-1.5-1.5M11 10l1.5-1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    markdown: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M4.2 10V6l1.8 2 1.8-2v4M11 6v4m0 0l-1.5-1.5M11 10l1.5-1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    // EvilCharts Icons
+    "evil-area": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 12.5V9l3-3 3.5 2.5L13.5 4v8.5H2z" fill="currentColor" fill-opacity="0.16"/><path d="M2 9l3-3 3.5 2.5L13.5 4M2 12.5h12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "evil-bar": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="7.5" width="2.5" height="5.5" rx="0.8" stroke="currentColor" stroke-width="1.2"/><rect x="6.75" y="4.5" width="2.5" height="8.5" rx="0.8" stroke="currentColor" stroke-width="1.2"/><rect x="11" y="2.5" width="2.5" height="10.5" rx="0.8" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "evil-line": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 11.5l3.2-4 3.3 2 5.5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.2" cy="7.5" r="1.1" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="14" cy="3.5" r="1.1" fill="currentColor"/></svg>',
+    "evil-composed": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="8" width="2.5" height="5" rx="0.6" stroke="currentColor" stroke-width="1.15"/><rect x="6.75" y="6" width="2.5" height="7" rx="0.6" stroke="currentColor" stroke-width="1.15"/><path d="M2.5 5.5l5.5-2 5.5 3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    "evil-pie": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 2.5V8l4.5 2.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    "evil-radar": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><polygon points="8,2 13.5,5.5 11.5,12.5 4.5,12.5 2.5,5.5" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.1"/></svg>',
+    "evil-radial": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.3"/><path d="M8 2.5a5.5 5.5 0 1 1-4.8 8.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    "evil-sankey": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h2c3 0 4 8 7 8h2M2.5 12h2c3 0 4-8 7-8h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    "evil-heatmap": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="3" height="3" rx="0.6" fill="currentColor" fill-opacity="0.35"/><rect x="6.5" y="3" width="3" height="3" rx="0.6" fill="currentColor" fill-opacity="0.75"/><rect x="11" y="3" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="2" y="7.5" width="3" height="3" rx="0.6" fill="currentColor" fill-opacity="0.6"/><rect x="6.5" y="7.5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="11" y="7.5" width="3" height="3" rx="0.6" fill="currentColor" fill-opacity="0.25"/></svg>',
+    // beUI Icons
+    "beui-tabs": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="4" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="2.8" y="3.8" width="4.5" height="2.4" rx="1.2" fill="currentColor"/><rect x="2" y="8.5" width="12" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.15"/></svg>',
+    "beui-cmd": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.25"/><path d="M4.5 6h7M4.5 9h5M4.5 11.2h3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    "beui-island": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="5" width="11" height="6" rx="3" stroke="currentColor" stroke-width="1.3"/><circle cx="5.5" cy="8" r="1.2" fill="currentColor"/><path d="M8 8h3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    "beui-tilt": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M3 4.2l10-1.4v10.4L3 11.8V4.2z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>',
+    "beui-stack": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="3" y="5.5" width="10" height="7.5" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 3.5h7M6 2h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    "beui-buttons": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="4.5" width="12" height="7" rx="3.5" stroke="currentColor" stroke-width="1.3"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/></svg>',
+    "beui-modal": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="4.5" y="5" width="7" height="6" rx="1.2" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "beui-chat": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M3 4a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 13 4v5.5a1.5 1.5 0 0 1-1.5 1.5H6.5L3.5 13.5V11A1.5 1.5 0 0 1 3 9.5V4z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>',
+    "beui-upload": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.5 2"/><path d="M8 10.5V5.5M5.75 7.5L8 5.25 10.25 7.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "beui-auth": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.25"/></svg>',
+    "beui-micro": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M8 13s-4.75-3-4.75-6.25A2.75 2.75 0 0 1 8 4.9a2.75 2.75 0 0 1 4.75 1.85C12.75 10 8 13 8 13z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>',
+    "beui-actionbar": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="5.5" width="12" height="5" rx="2.5" stroke="currentColor" stroke-width="1.25"/><circle cx="5.2" cy="8" r="0.9" fill="currentColor"/><circle cx="8" cy="8" r="0.9" fill="currentColor"/><circle cx="10.8" cy="8" r="0.9" fill="currentColor"/></svg>',
+    "beui-wallet": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8.5" rx="1.8" stroke="currentColor" stroke-width="1.25"/><path d="M2 7h12" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "beui-mines": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2.2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2.2" y="9" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="4.8" height="4.8" rx="1" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.2"/></svg>'
   };
 
   BS.TOOL_CATEGORIES = [
@@ -762,6 +787,562 @@
               <p contenteditable="true">Drop any <code>.md</code> file directly onto the canvas to compile headings, lists, code fences, and blockquotes into semantic HTML automatically.</p>
             </div>
           `, "", "article")
+        }
+      ]
+    },
+    {
+      id: "charts",
+      name: "Charts (EvilCharts)",
+      short: "Charts",
+      items: [
+        {
+          id: "evil-area",
+          name: "Area chart",
+          desc: "EvilCharts hatched gradient area chart with live tooltip",
+          tags: "evilcharts chart graph area analytics trend",
+          create: () => secWrap("Area chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="area">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Active traffic overview</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Hatched gradient area comparison across desktop and mobile sessions.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">+18.4%</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-bar",
+          name: "Bar chart",
+          desc: "EvilCharts duotone hatched bar chart with peak hover trace",
+          tags: "evilcharts chart bar columns comparison analytics",
+          create: () => secWrap("Bar chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="bar">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Monthly deployment volume</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Grouped duotone columns with hatched accent pattern and hover tooltips.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">Peak 590</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-line",
+          name: "Line chart",
+          desc: "EvilCharts glowing multi-series line trajectory chart",
+          tags: "evilcharts chart line revenue payouts glow",
+          create: () => secWrap("Line chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="line">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Revenue &amp; payouts trajectory</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Glowing spline curves with interactive point markers and readout.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">104k</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-composed",
+          name: "Composed chart",
+          desc: "EvilCharts combined bars and glowing trend line",
+          tags: "evilcharts chart composed combo mixed bar line",
+          create: () => secWrap("Composed chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="composed">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Requests vs conversion rate</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Unified bar volume layered with a live glowing trend line.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">Q1 - Q6</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-pie",
+          name: "Pie / Donut chart",
+          desc: "EvilCharts padded donut breakdown with KPI center total",
+          tags: "evilcharts chart pie donut share distribution",
+          create: () => secWrap("Pie & Donut chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="pie">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Acquisition mix</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Click this chart to edit slices, percentages, and colors in the Inspector.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">4 channels</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-radar",
+          name: "Radar chart",
+          desc: "EvilCharts circular polar web multi-axis radar comparison",
+          tags: "evilcharts chart radar spider polar multi-axis",
+          create: () => secWrap("Radar chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="radar">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">System capability profile</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Circular polar radar comparing current benchmark against target baseline.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">6 axes</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-radial",
+          name: "Radial gauge",
+          desc: "EvilCharts multi-ring circular utilization & cache-tier gauge",
+          tags: "evilcharts chart radial gauge progress ring",
+          create: () => secWrap("Radial gauge", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="radial">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Cache-tier utilization</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Multi-ring radial progress breakdown across storage tiers.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">Live</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-sankey",
+          name: "Sankey flow",
+          desc: "EvilCharts proportional flow ribbons connecting funnel stages",
+          tags: "evilcharts chart sankey flow funnel allocation",
+          create: () => secWrap("Sankey flow chart", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="sankey">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">User conversion flow</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">Hover any flow ribbon to inspect volume moving between funnel stages.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">5 paths</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "evil-heatmap",
+          name: "Activity heatmap",
+          desc: "EvilCharts GitHub-style contributions streak heatmap grid",
+          tags: "evilcharts chart heatmap calendar streak contributions",
+          create: () => secWrap("Activity heatmap", "evil-chart", `
+            <div class="bs-inner w-900">
+              <div class="ec-card" data-evil-chart="heatmap">
+                <div class="ec-header">
+                  <div>
+                    <h3 style="margin:0 0 4px;" contenteditable="true">Shipping cadence &amp; streak</h3>
+                    <p style="margin:0;font-size:13.5px;" contenteditable="true">24-week contribution activity heatmap with interactive daily hover counts.</p>
+                  </div>
+                  <span class="ec-badge mono-nums" contenteditable="true">21d streak</span>
+                </div>
+                <div class="ec-stage"></div>
+              </div>
+            </div>
+          `)
+        }
+      ]
+    },
+    {
+      id: "beui",
+      name: "beUI Motion & UI",
+      short: "beUI",
+      items: [
+        {
+          id: "beui-tabs",
+          name: "Animated tabs",
+          desc: "beUI tabs with smoothly gliding spring background pill",
+          tags: "beui motion tabs animated indicator pill navigation",
+          create: () => secWrap("beUI Animated tabs", "beui-tabs", `
+            <div class="bs-inner w-900">
+              <div class="beui-tabs-shell" data-beui="tabs">
+                <div class="beui-tabs-bar" role="tablist">
+                  <div class="beui-tabs-pill" aria-hidden="true"></div>
+                  <button type="button" class="beui-tab-btn is-active" data-beui-tab="t1" role="tab" aria-selected="true" contenteditable="true">Motion</button>
+                  <button type="button" class="beui-tab-btn" data-beui-tab="t2" role="tab" aria-selected="false" contenteditable="true">Primitives</button>
+                  <button type="button" class="beui-tab-btn" data-beui-tab="t3" role="tab" aria-selected="false" contenteditable="true">Sound kit</button>
+                </div>
+                <div class="beui-tab-panel" data-beui-panel="t1">
+                  <h3 contenteditable="true">Spring-driven layout transitions</h3>
+                  <p contenteditable="true">The active background indicator glides smoothly across tabs using measured geometry and spring easing.</p>
+                </div>
+                <div class="beui-tab-panel" data-beui-panel="t2" hidden>
+                  <h3 contenteditable="true">Accessible primitives</h3>
+                  <p contenteditable="true">Full WAI-ARIA roles, keyboard focus visibility, and calm contrast across dark and light themes.</p>
+                </div>
+                <div class="beui-tab-panel" data-beui-panel="t3" hidden>
+                  <h3 contenteditable="true">Tactile Web Audio feedback</h3>
+                  <p contenteditable="true">Subtle micro-interaction cues paired with zero external framework overhead.</p>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-cmd",
+          name: "Command palette",
+          desc: "beUI Cmd+K launcher widget with live fuzzy filtering",
+          tags: "beui command palette search kbd launcher menu",
+          create: () => secWrap("beUI Command palette", "beui-cmd", `
+            <div class="bs-inner w-680">
+              <div class="beui-cmd-card" data-beui="cmd">
+                <div class="beui-cmd-top">
+                  <input type="search" class="beui-cmd-input" placeholder="Type a command or search actions..." aria-label="Search commands">
+                  <span class="beui-kbd">Ctrl K</span>
+                </div>
+                <div class="beui-cmd-list">
+                  <button type="button" class="beui-cmd-row is-active" data-cmd-text="Create new deployment release"><span contenteditable="true">Create new deployment release</span><span class="beui-kbd">D</span></button>
+                  <button type="button" class="beui-cmd-row" data-cmd-text="Switch theme palette dark light"><span contenteditable="true">Switch theme palette</span><span class="beui-kbd">T</span></button>
+                  <button type="button" class="beui-cmd-row" data-cmd-text="Invite team member permissions"><span contenteditable="true">Invite team member</span><span class="beui-kbd">I</span></button>
+                  <button type="button" class="beui-cmd-row" data-cmd-text="Export production bundle zip json"><span contenteditable="true">Export production bundle</span><span class="beui-kbd">E</span></button>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-island",
+          name: "Dynamic Island",
+          desc: "beUI morphing Dynamic Island pill & animated toast stack",
+          tags: "beui dynamic island notification toast stack morph",
+          create: () => secWrap("beUI Dynamic Island", "beui-island", `
+            <div class="bs-inner w-900">
+              <div class="bs-card" style="display:flex;flex-direction:column;align-items:center;gap:20px;padding:36px 24px;" data-beui="island">
+                <div class="beui-island" data-island-state="idle">
+                  <div class="beui-island-head">
+                    <span class="beui-island-dot"></span>
+                    <span class="beui-island-title" contenteditable="true">Meridian Sync · Ready</span>
+                    <span class="beui-island-meta mono-nums">14ms</span>
+                  </div>
+                  <div class="beui-island-extra">
+                    <p style="margin:8px 0 0;font-size:13px;" contenteditable="true">3 edge nodes synchronized cleanly with zero cache misses.</p>
+                  </div>
+                </div>
+                <div class="bs-actions" style="margin-top:0;justify-content:center;">
+                  <button type="button" class="bs-btn" data-island-set="idle">Idle</button>
+                  <button type="button" class="bs-btn" data-island-set="active">Live pulse</button>
+                  <button type="button" class="bs-btn bs-btn-primary" data-island-set="expanded">Expand island</button>
+                  <button type="button" class="bs-btn" data-island-toast>Push toast</button>
+                </div>
+                <div class="beui-toast-stack" aria-live="polite"></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-tilt",
+          name: "3D Tilt & Flip cards",
+          desc: "beUI perspective mouse-tilt cards & click-to-flip card",
+          tags: "beui cards 3d tilt flip perspective hover motion",
+          create: () => secWrap("beUI 3D Tilt & Flip cards", "beui-tilt", `
+            <div class="bs-inner">
+              <div class="bs-grid-2">
+                <div class="beui-tilt-card" data-beui="tilt">
+                  <span class="bs-index-num" contenteditable="true">01 · Perspective Tilt</span>
+                  <h3 style="margin-top:8px;" contenteditable="true">Cursor-tracked 3D surface</h3>
+                  <p contenteditable="true">Move your cursor across this card to feel subtle real-time perspective rotation and specular sheen.</p>
+                </div>
+                <div class="beui-flip-wrap" data-beui="flip">
+                  <div class="beui-flip-inner">
+                    <div class="beui-flip-face beui-flip-front">
+                      <span class="bs-index-num" contenteditable="true">02 · Click to flip</span>
+                      <h3 style="margin-top:8px;" contenteditable="true">Interactive flip card</h3>
+                      <p contenteditable="true">Click anywhere on this card to flip smoothly and reveal technical details on the back face.</p>
+                    </div>
+                    <div class="beui-flip-face beui-flip-back">
+                      <span class="bs-index-num" contenteditable="true">Back specifications</span>
+                      <h3 style="margin-top:8px;" contenteditable="true">Zero-runtime 3D CSS</h3>
+                      <p contenteditable="true">Hardware-accelerated backface visibility with crisp hairline borders. Click again to return.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-stack",
+          name: "Card stack deck",
+          desc: "beUI Card Dealer / Folder fanned deck that cycles on click",
+          tags: "beui card stack dealer folder deck fan swipe",
+          create: () => secWrap("beUI Card stack", "beui-stack", `
+            <div class="bs-inner w-680" style="text-align:center;">
+              <h2 contenteditable="true">Interactive card stack</h2>
+              <p contenteditable="true">Hover to fan the stack open, or click the top card to cycle through the deck.</p>
+              <div class="beui-deck" data-beui="deck">
+                <div class="beui-deck-card" data-deck-idx="0"><span class="bs-index-num">01 / 03</span><h3 contenteditable="true">Architectural precision</h3><p contenteditable="true">Subtle layered depth without loud shadows.</p></div>
+                <div class="beui-deck-card" data-deck-idx="1"><span class="bs-index-num">02 / 03</span><h3 contenteditable="true">Tactile deck cycling</h3><p contenteditable="true">Click to send the front card cleanly to the back.</p></div>
+                <div class="beui-deck-card" data-deck-idx="2"><span class="bs-index-num">03 / 03</span><h3 contenteditable="true">Direct editable copy</h3><p contenteditable="true">Every heading and sentence stays inline editable.</p></div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-buttons",
+          name: "Motion buttons",
+          desc: "beUI spring-press, metallic sheen, magnetic & stateful stepper buttons",
+          tags: "beui buttons spring metallic magnetic stepper swap",
+          create: () => secWrap("beUI Motion buttons", "beui-buttons", `
+            <div class="bs-inner w-900">
+              <div class="bs-card" data-beui="buttons">
+                <h3 contenteditable="true">Stateful &amp; tactile buttons</h3>
+                <p contenteditable="true">Click each control to test spring press, metallic sheen, copy confirmation, and add-to-bag stepper morph.</p>
+                <div class="bs-actions">
+                  <button type="button" class="beui-btn beui-btn-spring" contenteditable="true">Spring press</button>
+                  <button type="button" class="beui-btn beui-btn-metallic" contenteditable="true">Metallic sheen</button>
+                  <button type="button" class="beui-btn" data-magnetic="0.24" contenteditable="true">Magnetic pull</button>
+                  <button type="button" class="beui-btn" data-beui-swap="Copied to clipboard">Copy link</button>
+                  <div class="beui-stepper" data-beui-stepper>
+                    <button type="button" class="beui-btn bs-btn-primary" data-step-init>Add to bag</button>
+                    <div class="beui-stepper-live" hidden>
+                      <button type="button" class="beui-step-op" data-step-delta="-1" aria-label="Decrease">-</button>
+                      <span class="mono-nums" data-step-val>1</span>
+                      <button type="button" class="beui-step-op" data-step-delta="1" aria-label="Increase">+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-modal",
+          name: "Morph modal & drawer",
+          desc: "beUI Center Morph Modal and blurred Side Drawer triggers",
+          tags: "beui modal dialog drawer sheet overlay morph",
+          create: () => secWrap("beUI Modal & Drawer", "beui-modal", `
+            <div class="bs-inner w-900">
+              <div class="bs-card" data-beui="overlays">
+                <h3 contenteditable="true">Morphing dialog &amp; side drawer</h3>
+                <p contenteditable="true">Trigger a center-unfolding modal or a slide-in blurred side drawer directly inside the page.</p>
+                <div class="bs-actions">
+                  <button type="button" class="bs-btn bs-btn-primary" data-open-beui="modal" contenteditable="true">Open Center Modal</button>
+                  <button type="button" class="bs-btn" data-open-beui="drawer" contenteditable="true">Open Side Drawer</button>
+                </div>
+                <div class="beui-overlay-backdrop" data-beui-overlay="modal" hidden>
+                  <div class="beui-morph-modal">
+                    <h3 contenteditable="true">Center Morph Dialog</h3>
+                    <p contenteditable="true">Unfolds smoothly from the viewport center with keyboard and backdrop dismissal.</p>
+                    <div class="bs-actions" style="justify-content:flex-end;">
+                      <button type="button" class="bs-btn" data-close-beui>Close</button>
+                      <button type="button" class="bs-btn bs-btn-primary" data-close-beui>Confirm</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="beui-overlay-backdrop is-drawer" data-beui-overlay="drawer" hidden>
+                  <div class="beui-side-drawer">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                      <h3 style="margin:0;" contenteditable="true">Inspector Drawer</h3>
+                      <button type="button" class="bs-btn" style="height:30px;padding:0 12px;" data-close-beui>Close</button>
+                    </div>
+                    <p contenteditable="true">Slide-in side panel with subtle backdrop blur for secondary workflows, filters, or cart details.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-chat",
+          name: "AI Agent chat",
+          desc: "beUI conversational AI bubbles, tool approval card & live prompt input",
+          tags: "beui ai agent chat prompt bubbles approval tool",
+          create: () => secWrap("beUI AI Agent chat", "beui-chat", `
+            <div class="bs-inner w-680">
+              <div class="beui-chat-shell" data-beui="chat">
+                <div class="beui-chat-log">
+                  <div class="beui-msg is-user"><span contenteditable="true">Generate a calm dark landing layout with a 3-column bento showcase.</span></div>
+                  <div class="beui-msg is-agent">
+                    <span contenteditable="true">Prepared semantic layout tokens and 12-column grid sections. Ready to apply to canvas?</span>
+                    <div class="beui-approval">
+                      <span class="mono-nums" style="font-size:12px;">tool: apply_layout_grid</span>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="bs-btn" style="height:28px;padding:0 10px;font-size:12px;" data-chat-approve="Denied">Deny</button>
+                        <button type="button" class="bs-btn bs-btn-primary" style="height:28px;padding:0 12px;font-size:12px;" data-chat-approve="Approved">Approve</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <form class="beui-chat-form">
+                  <input type="text" class="beui-chat-input" placeholder="Send a message to the AI agent..." aria-label="Prompt message">
+                  <button type="submit" class="bs-btn bs-btn-primary" style="height:36px;padding:0 16px;">Send</button>
+                </form>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-upload",
+          name: "File upload dropzone",
+          desc: "beUI animated file upload widget with live queue & remove",
+          tags: "beui file upload dropzone drag drop form",
+          create: () => secWrap("beUI File upload", "beui-upload", `
+            <div class="bs-inner w-680">
+              <div class="beui-upload-card" data-beui="upload">
+                <label class="beui-upload-zone">
+                  <input type="file" multiple hidden>
+                  <span style="font-weight:500;color:var(--c-text);" contenteditable="true">Drop files here or click to browse</span>
+                  <span style="font-size:13px;color:var(--c-text-muted);" contenteditable="true">Supports PNG, JPG, PDF, SVG, and JSON up to 25 MB</span>
+                </label>
+                <div class="beui-upload-list">
+                  <div class="beui-upload-item"><span>brand-guidelines.pdf</span><span class="mono-nums" style="font-size:12px;color:var(--c-text-muted);">1.4 MB · Ready</span></div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-auth",
+          name: "Auth sign-up card",
+          desc: "beUI smooth switching Sign-In / Create Account authentication card",
+          tags: "beui auth login signup form password card",
+          create: () => secWrap("beUI Auth card", "beui-auth", `
+            <div class="bs-inner w-680">
+              <div class="bs-card beui-auth-card" data-beui="auth">
+                <div class="beui-tabs-bar" style="margin-bottom:18px;">
+                  <button type="button" class="beui-tab-btn is-active" data-auth-mode="signin">Sign in</button>
+                  <button type="button" class="beui-tab-btn" data-auth-mode="signup">Create account</button>
+                </div>
+                <form class="beui-auth-form">
+                  <div data-auth-name hidden style="margin-bottom:12px;">
+                    <label style="display:block;font-size:13px;margin-bottom:5px;color:var(--c-text-muted);">Full name</label>
+                    <input type="text" class="bs-input" placeholder="Alex Rivera">
+                  </div>
+                  <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:13px;margin-bottom:5px;color:var(--c-text-muted);">Work email</label>
+                    <input type="email" class="bs-input" required placeholder="alex@studio.com">
+                  </div>
+                  <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:13px;margin-bottom:5px;color:var(--c-text-muted);">Password</label>
+                    <input type="password" class="bs-input" required placeholder="••••••••">
+                  </div>
+                  <button type="submit" class="bs-btn bs-btn-primary" style="width:100%;" data-auth-submit>Continue to workspace</button>
+                  <p class="beui-auth-status" style="margin:10px 0 0;font-size:13px;" hidden>Authenticated cleanly (demo preview).</p>
+                </form>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-micro",
+          name: "Micro-interactions",
+          desc: "beUI Like counter, Bookmark, Follow toggle & 5-Star rating bar",
+          tags: "beui micro interactions like bookmark follow star rating",
+          create: () => secWrap("beUI Micro-interactions", "beui-micro", `
+            <div class="bs-inner w-900">
+              <div class="bs-card" data-beui="micro">
+                <h3 contenteditable="true">Interactive feedback primitives</h3>
+                <div class="beui-micro-row">
+                  <button type="button" class="beui-micro-pill" data-micro-like="128"><span>♥</span> <span class="mono-nums" data-like-count>128</span></button>
+                  <button type="button" class="beui-micro-pill" data-micro-toggle="Saved">Bookmark</button>
+                  <button type="button" class="beui-micro-pill" data-micro-toggle="Following">Follow</button>
+                  <div class="beui-stars" data-micro-stars="4" role="radiogroup" aria-label="Rating">
+                    ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="beui-star ${n <= 4 ? "is-on" : ""}" data-star="${n}" aria-label="${n} stars">★</button>`).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-actionbar",
+          name: "Expandable action bar",
+          desc: "beUI animated breadcrumbs & morphing expandable action bar",
+          tags: "beui breadcrumbs expandable toolbar action bar navigation",
+          create: () => secWrap("beUI Expandable bar", "beui-actionbar", `
+            <div class="bs-inner w-900">
+              <div class="bs-card" style="display:flex;flex-direction:column;gap:16px;" data-beui="actionbar">
+                <nav class="beui-crumbs" aria-label="Breadcrumb">
+                  <span contenteditable="true">Workspace</span><span>/</span>
+                  <span contenteditable="true">Design System</span><span>/</span>
+                  <span style="color:var(--c-text);" contenteditable="true">Motion Kit</span>
+                </nav>
+                <div class="beui-expand-bar">
+                  <button type="button" class="beui-expand-item is-open" data-exp-item><span class="beui-exp-dot"></span><span class="beui-exp-lbl" contenteditable="true">Overview</span></button>
+                  <button type="button" class="beui-expand-item" data-exp-item><span class="beui-exp-dot"></span><span class="beui-exp-lbl" contenteditable="true">Analytics</span></button>
+                  <button type="button" class="beui-expand-item" data-exp-item><span class="beui-exp-dot"></span><span class="beui-exp-lbl" contenteditable="true">Settings</span></button>
+                  <button type="button" class="beui-expand-item" data-exp-item><span class="beui-exp-dot"></span><span class="beui-exp-lbl" contenteditable="true">Deploy</span></button>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-wallet",
+          name: "Wallet pass cards",
+          desc: "beUI layered membership & pass cards that fan open on click",
+          tags: "beui wallet pass cards credit membership stack",
+          create: () => secWrap("beUI Wallet passes", "beui-wallet", `
+            <div class="bs-inner w-680">
+              <div class="beui-wallet" data-beui="wallet">
+                <div class="beui-pass" style="background:linear-gradient(135deg,#1f2025,#121316);color:#e4e4e7;">
+                  <div style="display:flex;justify-content:space-between;"><span contenteditable="true">Studio Pass</span><span class="mono-nums">01</span></div>
+                  <div style="margin-top:34px;font-family:var(--c-font-mono);font-size:13px;" contenteditable="true">MEMBER · 4820 9104</div>
+                </div>
+                <div class="beui-pass" style="background:linear-gradient(135deg,#252d2a,#151c19);color:#dce7df;">
+                  <div style="display:flex;justify-content:space-between;"><span contenteditable="true">Archive Access</span><span class="mono-nums">02</span></div>
+                  <div style="margin-top:34px;font-family:var(--c-font-mono);font-size:13px;" contenteditable="true">KEY · 9012 3381</div>
+                </div>
+                <div class="beui-pass" style="background:linear-gradient(135deg,#282420,#171411);color:#e8e2d8;">
+                  <div style="display:flex;justify-content:space-between;"><span contenteditable="true">Gallery VIP</span><span class="mono-nums">03</span></div>
+                  <div style="margin-top:34px;font-family:var(--c-font-mono);font-size:13px;" contenteditable="true">TIER · FOUNDING</div>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "beui-mines",
+          name: "Interactive Mines grid",
+          desc: "beUI playable 5x5 tile-reveal micro-game widget",
+          tags: "beui game mines interactive grid widget casino",
+          create: () => secWrap("beUI Mines widget", "beui-mines", `
+            <div class="bs-inner w-680">
+              <div class="bs-card" data-beui="mines" style="max-width:360px;margin:0 auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                  <div><h3 style="margin:0;" contenteditable="true">Tile Reveal</h3><span class="mono-nums" style="font-size:12px;color:var(--c-text-muted);" data-mines-score>Safe: 0</span></div>
+                  <button type="button" class="bs-btn" style="height:30px;padding:0 12px;font-size:12px;" data-mines-reset>Reset</button>
+                </div>
+                <div class="beui-mines-grid">
+                  ${Array.from({ length: 16 }, (_, i) => `<button type="button" class="beui-mine-tile" data-tile="${i}" aria-label="Tile ${i + 1}"></button>`).join("")}
+                </div>
+              </div>
+            </div>
+          `)
         }
       ]
     }

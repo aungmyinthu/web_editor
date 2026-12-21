@@ -84,6 +84,8 @@
       frameEl.dataset.look = p.look || "monochrome-dark";
       rootEl.innerHTML = p.html || "";
       ensureSectionIds();
+      BS.charts?.hydrateAll(rootEl);
+      hydrateBeUIPills(rootEl);
       this.applyTokensAndStyles();
       this.applyCursorConfig();
       this.selectSection(BS.state.selectedSecId);
@@ -192,6 +194,7 @@ ${customTokens}
       clone.querySelectorAll("[data-el-selected]").forEach((n) => n.removeAttribute("data-el-selected"));
       clone.querySelectorAll("[draggable]").forEach((n) => { if (n.dataset.secId) n.removeAttribute("draggable"); });
       BS.state.project.html = clone.innerHTML.trim();
+      BS.pages?.syncActiveHtml(BS.state.project.html);
       if (pushHist) BS.pushHistory("canvas-edit");
       BS.scheduleSave();
       requestAnimationFrame(() => { updateZoomStageGeometry(); positionSelectionOverlays(); });
@@ -293,6 +296,8 @@ ${customTokens}
       if (insertIndex >= 0 && insertIndex < sections.length) rootEl.insertBefore(node, sections[insertIndex]);
       else rootEl.appendChild(node);
       ensureSectionIds();
+      BS.charts?.hydrateAll(node);
+      hydrateBeUIPills(node);
       this.syncHTMLFromDOM(true);
       this.selectSection(node.dataset.secId);
       node.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -359,6 +364,8 @@ ${customTokens}
       const cur = getSection(BS.state.selectedSecId);
       if (cur) cur.after(node); else rootEl.appendChild(node);
       ensureSectionIds();
+      BS.charts?.hydrateAll(node);
+      hydrateBeUIPills(node);
       this.syncHTMLFromDOM(true);
       this.selectSection(node.dataset.secId);
       BS.playSound("snap");
@@ -386,6 +393,8 @@ ${customTokens}
       clone.dataset.secLabel = `${sec.dataset.secLabel || "Section"} copy`;
       sec.after(clone);
       ensureSectionIds();
+      BS.charts?.hydrateAll(node);
+      hydrateBeUIPills(node);
       this.syncHTMLFromDOM(true);
       this.selectSection(clone.dataset.secId);
       BS.playSound("snap");
@@ -1569,9 +1578,219 @@ ${customTokens}
     };
   }
 
+  function hydrateBeUIPills(scope) {
+    const base = scope || rootEl;
+    if (!base) return;
+    const shells = base.matches?.('[data-beui="tabs"]')
+      ? [base]
+      : Array.from(base.querySelectorAll('[data-beui="tabs"]'));
+    shells.forEach((shell) => {
+      const pill = shell.querySelector(".beui-tabs-pill");
+      const active = shell.querySelector(".beui-tab-btn.is-active");
+      if (pill && active) {
+        pill.style.width = `${active.offsetWidth}px`;
+        pill.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+      }
+    });
+  }
+
   function bindInteractiveRuntime() {
     if (!rootEl) return;
     rootEl.addEventListener("click", (e) => {
+      // Multi-page navigation in Preview mode
+      if (BS.state.mode === "preview") {
+        const link = e.target.closest("a");
+        if (link) {
+          const slug = link.getAttribute("data-page-link") || link.getAttribute("href") || "";
+          if (slug && BS.pages?.switchBySlug(slug)) { e.preventDefault(); return; }
+        }
+      }
+
+      // beUI Animated Tabs
+      const beuiTab = e.target.closest("[data-beui-tab]");
+      if (beuiTab) {
+        const shell = beuiTab.closest('[data-beui="tabs"]');
+        if (shell) {
+          const key = beuiTab.dataset.beuiTab;
+          shell.querySelectorAll("[data-beui-tab]").forEach((b) => {
+            const on = b === beuiTab;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          shell.querySelectorAll("[data-beui-panel]").forEach((p) => { p.hidden = p.dataset.beuiPanel !== key; });
+          hydrateBeUIPills(shell);
+          BS.playSound("click");
+          return;
+        }
+      }
+
+      // beUI Dynamic Island
+      const islandSet = e.target.closest("[data-island-set]");
+      if (islandSet) {
+        const island = islandSet.closest('[data-beui="island"]')?.querySelector(".beui-island");
+        if (island) island.setAttribute("data-island-state", islandSet.dataset.islandSet);
+        BS.playSound("snap"); return;
+      }
+      if (e.target.closest("[data-island-toast]")) {
+        const stack = e.target.closest('[data-beui="island"]')?.querySelector(".beui-toast-stack");
+        if (stack) {
+          const t = document.createElement("div");
+          t.className = "beui-mini-toast";
+          t.textContent = `Notification · ${new Date().toLocaleTimeString()}`;
+          stack.prepend(t);
+          while (stack.children.length > 3) stack.lastElementChild.remove();
+        }
+        BS.playSound("pop"); return;
+      }
+
+      // beUI Flip Card
+      const flipWrap = e.target.closest('[data-beui="flip"]');
+      if (flipWrap && !e.target.closest("[contenteditable]:focus")) {
+        flipWrap.classList.toggle("is-flipped");
+        BS.playSound("click");
+      }
+
+      // beUI Card Stack Deck
+      const deck = e.target.closest('[data-beui="deck"]');
+      if (deck && !e.target.closest("[contenteditable]:focus")) {
+        const cards = Array.from(deck.querySelectorAll(".beui-deck-card"));
+        cards.forEach((c) => {
+          const idx = Number(c.getAttribute("data-deck-idx")) || 0;
+          c.setAttribute("data-deck-idx", String((idx + cards.length - 1) % cards.length));
+        });
+        BS.playSound("snap");
+      }
+
+      // beUI Swap Button & Stepper
+      const swapBtn = e.target.closest("[data-beui-swap]");
+      if (swapBtn) {
+        const orig = swapBtn.dataset.origText || swapBtn.textContent;
+        swapBtn.dataset.origText = orig;
+        swapBtn.textContent = swapBtn.dataset.beuiSwap;
+        setTimeout(() => { swapBtn.textContent = orig; }, 1400);
+        BS.playSound("click"); return;
+      }
+      const stepInit = e.target.closest("[data-step-init]");
+      if (stepInit) {
+        const wrap = stepInit.closest("[data-beui-stepper]");
+        stepInit.hidden = true;
+        wrap.querySelector(".beui-stepper-live").hidden = false;
+        wrap.querySelector("[data-step-val]").textContent = "1";
+        BS.playSound("snap"); return;
+      }
+      const stepOp = e.target.closest("[data-step-delta]");
+      if (stepOp) {
+        const wrap = stepOp.closest("[data-beui-stepper]");
+        const valEl = wrap.querySelector("[data-step-val]");
+        const next = (Number(valEl.textContent) || 1) + Number(stepOp.dataset.stepDelta);
+        if (next <= 0) {
+          wrap.querySelector(".beui-stepper-live").hidden = true;
+          wrap.querySelector("[data-step-init]").hidden = false;
+        } else valEl.textContent = String(next);
+        BS.playSound("click"); return;
+      }
+
+      // beUI Modal & Drawer
+      const openOv = e.target.closest("[data-open-beui]");
+      if (openOv) {
+        const ov = openOv.closest('[data-beui="overlays"]')?.querySelector(`[data-beui-overlay="${openOv.dataset.openBeui}"]`);
+        if (ov) ov.hidden = false;
+        BS.playSound("snap"); return;
+      }
+      if (e.target.closest("[data-close-beui]") || e.target.classList.contains("beui-overlay-backdrop")) {
+        const ov = e.target.closest(".beui-overlay-backdrop");
+        if (ov) ov.hidden = true;
+        BS.playSound("click"); return;
+      }
+
+      // beUI AI Chat Approval
+      const approveBtn = e.target.closest("[data-chat-approve]");
+      if (approveBtn) {
+        const box = approveBtn.closest(".beui-approval");
+        if (box) box.innerHTML = `<span class="mono-nums" style="font-size:12px;">Status: ${BS.esc(approveBtn.dataset.chatApprove)}</span>`;
+        BS.playSound("snap"); return;
+      }
+
+      // beUI Auth Mode Switch
+      const authBtn = e.target.closest("[data-auth-mode]");
+      if (authBtn) {
+        const card = authBtn.closest('[data-beui="auth"]');
+        const isUp = authBtn.dataset.authMode === "signup";
+        card.querySelectorAll("[data-auth-mode]").forEach((b) => b.classList.toggle("is-active", b === authBtn));
+        const nameRow = card.querySelector("[data-auth-name]");
+        const subBtn = card.querySelector("[data-auth-submit]");
+        if (nameRow) nameRow.hidden = !isUp;
+        if (subBtn) subBtn.textContent = isUp ? "Create free account" : "Continue to workspace";
+        BS.playSound("click"); return;
+      }
+
+      // beUI Micro-Interactions
+      const likeBtn = e.target.closest("[data-micro-like]");
+      if (likeBtn) {
+        const on = likeBtn.classList.toggle("is-on");
+        const base = Number(likeBtn.dataset.microLike) || 0;
+        const cnt = likeBtn.querySelector("[data-like-count]");
+        if (cnt) cnt.textContent = String(on ? base + 1 : base);
+        BS.playSound("pop"); return;
+      }
+      const togBtn = e.target.closest("[data-micro-toggle]");
+      if (togBtn) {
+        const orig = togBtn.dataset.origLbl || togBtn.textContent;
+        togBtn.dataset.origLbl = orig;
+        const on = togBtn.classList.toggle("is-on");
+        togBtn.textContent = on ? togBtn.dataset.microToggle : orig;
+        BS.playSound("click"); return;
+      }
+      const starBtn = e.target.closest("[data-star]");
+      if (starBtn) {
+        const val = Number(starBtn.dataset.star);
+        starBtn.closest(".beui-stars")?.querySelectorAll("[data-star]").forEach((s) => s.classList.toggle("is-on", Number(s.dataset.star) <= val));
+        BS.playSound("click"); return;
+      }
+
+      // beUI Expandable Action Bar & Wallet
+      const expItem = e.target.closest("[data-exp-item]");
+      if (expItem) {
+        expItem.closest(".beui-expand-bar")?.querySelectorAll("[data-exp-item]").forEach((i) => i.classList.toggle("is-open", i === expItem));
+        BS.playSound("click"); return;
+      }
+      const wallet = e.target.closest('[data-beui="wallet"]');
+      if (wallet && !e.target.closest("[contenteditable]:focus")) {
+        wallet.classList.toggle("is-fanned");
+        BS.playSound("snap"); return;
+      }
+
+      // beUI Mines Tile Reveal
+      const mineTile = e.target.closest(".beui-mine-tile");
+      if (mineTile) {
+        const card = mineTile.closest('[data-beui="mines"]');
+        if (mineTile.classList.contains("is-safe") || mineTile.classList.contains("is-boom")) return;
+        const idx = Number(mineTile.dataset.tile);
+        const bombSet = (card.dataset.bombs || "3,11").split(",").map(Number);
+        if (bombSet.includes(idx)) {
+          mineTile.classList.add("is-boom");
+          mineTile.textContent = "×";
+        } else {
+          mineTile.classList.add("is-safe");
+          mineTile.textContent = "◆";
+          const safeCnt = card.querySelectorAll(".beui-mine-tile.is-safe").length;
+          const sc = card.querySelector("[data-mines-score]");
+          if (sc) sc.textContent = `Safe: ${safeCnt}`;
+        }
+        BS.playSound("click"); return;
+      }
+      if (e.target.closest("[data-mines-reset]")) {
+        const card = e.target.closest('[data-beui="mines"]');
+        const b1 = Math.floor(Math.random() * 16);
+        let b2 = Math.floor(Math.random() * 16);
+        if (b2 === b1) b2 = (b1 + 5) % 16;
+        card.dataset.bombs = `${b1},${b2}`;
+        card.querySelectorAll(".beui-mine-tile").forEach((t) => { t.classList.remove("is-safe", "is-boom"); t.textContent = ""; });
+        const sc = card.querySelector("[data-mines-score]");
+        if (sc) sc.textContent = "Safe: 0";
+        BS.playSound("snap"); return;
+      }
+
       const billBtn = e.target.closest("[data-billing]");
       if (billBtn) {
         const container = billBtn.closest('[data-interactive="pricing"]');
@@ -1616,8 +1835,52 @@ ${customTokens}
       if (e.target.classList.contains("bs-compare-range")) {
         e.target.closest(".bs-compare")?.style.setProperty("--compare-pos", `${e.target.value}%`);
       }
+      if (e.target.classList.contains("beui-cmd-input")) {
+        const q = e.target.value.trim().toLowerCase();
+        const rows = e.target.closest('[data-beui="cmd"]')?.querySelectorAll(".beui-cmd-row") || [];
+        let first = true;
+        rows.forEach((r) => {
+          const match = !q || (r.dataset.cmdText || r.textContent).toLowerCase().includes(q);
+          r.hidden = !match;
+          r.classList.toggle("is-active", match && first);
+          if (match) first = false;
+        });
+      }
+    });
+    rootEl.addEventListener("change", (e) => {
+      const upWrap = e.target.closest('[data-beui="upload"]');
+      if (upWrap && e.target.type === "file") {
+        const list = upWrap.querySelector(".beui-upload-list");
+        Array.from(e.target.files || []).forEach((f) => {
+          const item = document.createElement("div");
+          item.className = "beui-upload-item";
+          item.innerHTML = `<span>${BS.esc(f.name)}</span><span class="mono-nums" style="font-size:12px;color:var(--c-text-muted);">${Math.max(1, Math.round(f.size / 1024))} KB · Uploaded</span>`;
+          list?.prepend(item);
+        });
+      }
     });
     rootEl.addEventListener("submit", (e) => {
+      const chatForm = e.target.closest(".beui-chat-form");
+      if (chatForm) {
+        e.preventDefault();
+        const inp = chatForm.querySelector(".beui-chat-input");
+        const txt = inp?.value.trim();
+        if (!txt) return;
+        const log = chatForm.closest('[data-beui="chat"]')?.querySelector(".beui-chat-log");
+        if (log) {
+          const u = document.createElement("div"); u.className = "beui-msg is-user"; u.textContent = txt; log.appendChild(u);
+          const a = document.createElement("div"); a.className = "beui-msg is-agent"; a.textContent = `Acknowledged "${txt}". Ready to compose on canvas.`; log.appendChild(a);
+        }
+        inp.value = "";
+        BS.playSound("snap"); return;
+      }
+      const authForm = e.target.closest(".beui-auth-form");
+      if (authForm) {
+        e.preventDefault();
+        const st = authForm.querySelector(".beui-auth-status");
+        if (st) st.hidden = false;
+        BS.playSound("save"); return;
+      }
       const form = e.target.closest('[data-interactive="form"]');
       if (!form) return;
       e.preventDefault();
@@ -1627,13 +1890,23 @@ ${customTokens}
     });
     rootEl.addEventListener("pointermove", (e) => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const tilt = e.target.closest('[data-beui="tilt"]');
+      if (tilt) {
+        const r = tilt.getBoundingClientRect();
+        const rx = (((e.clientY - r.top) / r.height) - 0.5) * -10;
+        const ry = (((e.clientX - r.left) / r.width) - 0.5) * 10;
+        tilt.style.transform = `perspective(700px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      }
       const mag = e.target.closest("[data-magnetic]");
       if (!mag) return;
       const strength = Math.min(0.35, Math.max(0.05, parseFloat(mag.dataset.magnetic) || 0.2));
       const rect = mag.getBoundingClientRect();
       mag.style.transform = `translate3d(${((e.clientX - (rect.left + rect.width / 2)) * strength).toFixed(1)}px, ${((e.clientY - (rect.top + rect.height / 2)) * strength).toFixed(1)}px, 0)`;
     });
-    rootEl.addEventListener("pointerout", (e) => { const mag = e.target.closest("[data-magnetic]"); if (mag) mag.style.transform = ""; });
+    rootEl.addEventListener("pointerout", (e) => {
+      const mag = e.target.closest("[data-magnetic]"); if (mag) mag.style.transform = "";
+      const tilt = e.target.closest('[data-beui="tilt"]'); if (tilt && !tilt.contains(e.relatedTarget)) tilt.style.transform = "";
+    });
   }
 
   function initCustomCursorEngine() {

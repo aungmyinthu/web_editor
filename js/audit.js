@@ -104,6 +104,10 @@
 
   function buildCommandItems() {
     const items = [
+      { name: "Open Project Home Screen", cat: "Project", run: () => BS.home.open("recent") },
+      { name: "Add new page tab", cat: "Pages", run: () => BS.pages.addPage() },
+      { name: "Toggle Full-Page canvas view", cat: "Workspace", run: () => BS.app.toggleFullPageView() },
+      { name: "Export project JSON (.json)", cat: "Export", run: () => BS.exporter.downloadProjectJSON() },
       { name: "Open App Settings (Theme & Editor UI Font)", cat: "Settings", run: () => BS.app.openAppSettingsModal() },
       { name: "Open Master Webpage Theme Guide", cat: "Theme", run: () => BS.app.openMasterThemeModal() },
       { name: "Toggle focus canvas mode (Ctrl+\\)", cat: "Workspace", run: () => BS.app.toggleFocusCanvas() },

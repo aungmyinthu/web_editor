@@ -155,7 +155,11 @@
             </button>
             <button type="button" class="menu-item" role="menuitem" id="btn-export-zip">
               <span class="menu-item-title">Export ZIP bundle</span>
-              <span class="menu-item-desc">Structured HTML, CSS, JS, and assets</span>
+              <span class="menu-item-desc">Multi-page HTML, CSS, JS, and assets</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="btn-export-json">
+              <span class="menu-item-title">Export project JSON (.json)</span>
+              <span class="menu-item-desc">Editable multi-page project &amp; AI template</span>
             </button>
             <div class="menu-sep" role="separator"></div>
             <button type="button" class="menu-item" role="menuitem" id="btn-preview-tab">
@@ -197,6 +201,21 @@
       <!-- Center Stage -->
       <main class="stage" id="stage" aria-label="Live website stage">
         <div class="stage-canvas-pane" id="stage-canvas-pane">
+          <!-- Multi-Page Tabs Bar + Full Page Canvas Toggle -->
+          <div class="page-tabs-bar" id="canvas-page-tabs-bar" role="navigation" aria-label="Site pages">
+            <div class="page-tabs-list" id="page-tabs-list" role="tablist"></div>
+            <button type="button" class="page-tab-add" id="btn-add-page" title="Add a new page to this website">
+              <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.25v9.5M3.25 8h9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+              <span>Add page</span>
+            </button>
+            <div class="page-tabs-right">
+              <button type="button" class="canvas-chip-btn" id="btn-fullpage-view" aria-pressed="false" title="Toggle full-page edge-to-edge canvas view">
+                <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="fullpage-view-lbl">Full page</span>
+              </button>
+            </div>
+          </div>
+
           <div class="canvas-viewport-bar" id="canvas-viewport-bar">
             <div class="canvas-crumb-group">
               <span class="canvas-breadcrumb" id="canvas-breadcrumb">Page</span>
@@ -704,6 +723,7 @@
   <!-- Core Scripts -->
   <script defer src="js/state.js"></script>
   <script defer src="js/color-picker.js"></script>
+  <script defer src="js/charts.js"></script>
   <script defer src="js/blocks.js"></script>
   <script defer src="js/templates.js"></script>
   <script defer src="js/workspace.js"></script>

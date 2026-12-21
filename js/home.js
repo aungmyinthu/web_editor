@@ -192,6 +192,9 @@ The canvas root (\`.site-root\`) is a 12-column CSS Grid. Every top-level sectio
   - Pricing toggle: container \`data-interactive="pricing"\`, buttons \`data-billing="monthly"|"yearly"\`, price spans \`data-price-monthly="$19" data-price-yearly="$15"\`
   - Tabs: container \`data-interactive="tabs"\`, buttons \`data-tab-target="t1"\`, panels \`data-tab-panel="t1"\`
   - Form: \`<form data-interactive="form">...<div class="bs-form-status" hidden>Received.</div></form>\`
+- **Multi-Page Support**: You may include \`"pages": [{ "id": "page_home", "name": "Home", "slug": "index", "html": "..." }, { "id": "page_about", "name": "About", "slug": "about", "html": "..." }]\` and \`"activePageId": "page_home"\`. Link between pages with \`<a href="about.html" data-page-link="about">About</a>\`.
+- **EvilCharts Data Visualizations**: Embed \`<div class="ec-card" data-evil-chart="area|bar|line|composed|pie|radar|radial|sankey|heatmap" data-chart-config='{"variant":"hatched","accent1":"#34d399","data":[{"label":"Jan","v1":180,"v2":95}]}'><div class="ec-stage"></div></div>\`.
+- **beUI Animated Components**: Use native beUI blocks: \`data-beui="tabs"\`, \`data-beui="cmd"\`, \`data-beui="island"\`, \`data-beui="tilt"\`, \`data-beui="flip"\`, \`data-beui="deck"\`, \`data-beui="buttons"\`, \`data-beui="overlays"\`, \`data-beui="chat"\`, \`data-beui="upload"\`, \`data-beui="auth"\`, \`data-beui="micro"\`, \`data-beui="actionbar"\`, \`data-beui="wallet"\`, and \`data-beui="mines"\`.
 
 ### Full Studio Component Library Reference
 ${toolsCatalog}

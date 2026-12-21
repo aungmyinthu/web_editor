@@ -726,6 +726,7 @@
     const anchor = el.closest("a");
     const mediaTarget = BS.canvas.resolveMediaTarget ? BS.canvas.resolveMediaTarget(el) : (el.tagName === "IMG" ? el : sec.querySelector("img"));
     const img = (mediaTarget && mediaTarget.tagName === "IMG") ? mediaTarget : (el.tagName === "IMG" ? el : sec.querySelector("img"));
+    const chartEl = el.closest("[data-evil-chart]") || sec.querySelector("[data-evil-chart]");
     const adjCols = sec.querySelector("[data-adjustable-cols]");
     const curColSpan = sec.getAttribute("data-col-span") || "12";
     const numPx = (val) => { const n = parseInt(val, 10); return isNaN(n) ? 0 : n; };
@@ -809,6 +810,9 @@
             </div>
           ` : ""}
           <div class="field-row">
+            <label class="checkbox-row"><input type="checkbox" id="ins-fullheight" ${sec.classList.contains("is-fullheight") ? "checked" : ""}><span>Full viewport height (100vh slide)</span></label>
+          </div>
+          <div class="field-row">
             <span class="field-label">Hide on breakpoint</span>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:2px;">
               <label class="checkbox-row"><input type="checkbox" id="ins-hide-d" ${sec.getAttribute("data-hide-desktop") === "true" ? "checked" : ""}><span>Desktop</span></label>
@@ -830,6 +834,7 @@
               <div class="field-row"><label class="field-label" for="ins-img-fit">Object fit</label><select id="ins-img-fit" class="field-select"><option value="cover" ${img.style.objectFit !== "contain" ? "selected" : ""}>Cover</option><option value="contain" ${img.style.objectFit === "contain" ? "selected" : ""}>Contain</option></select></div>
             ` : ""}
           ` : ""}
+          <div id="ins-chart-slot"></div>
         </div>
       </details>
 
@@ -991,6 +996,11 @@
       });
     });
     container.querySelector("#ins-surface").addEventListener("change", (e) => { sec.classList.remove("is-surface", "is-surface-alt", "is-inverted"); if (e.target.value !== "default") sec.classList.add(e.target.value); commit(); });
+    container.querySelector("#ins-fullheight")?.addEventListener("change", (e) => { sec.classList.toggle("is-fullheight", e.target.checked); commit(); });
+    if (chartEl && BS.charts?.renderInspectorEditor) {
+      const slot = container.querySelector("#ins-chart-slot");
+      if (slot) BS.charts.renderInspectorEditor(slot, chartEl, commit);
+    }
     container.querySelector("#ins-width")?.addEventListener("change", (e) => { inner.classList.remove("w-680", "w-900", "w-1280", "w-full"); if (e.target.value !== "default") inner.classList.add(e.target.value); commit(); });
     [["#ins-hide-d", "data-hide-desktop"], ["#ins-hide-t", "data-hide-tablet"], ["#ins-hide-m", "data-hide-mobile"]].forEach(([sel, attr]) => {
       container.querySelector(sel)?.addEventListener("change", (e) => { if (e.target.checked) sec.setAttribute(attr, "true"); else sec.removeAttribute(attr); commit(); });

@@ -288,6 +288,8 @@
       customCSS: "",
       customJS: "",
       cursor: { mode: "none", lerp: 0.18 },
+      pages: [{ id: "page_home", name: "Home", slug: "index", html: "" }],
+      activePageId: "page_home",
       html: "",
       versions: [],
       updatedAt: Date.now()
@@ -487,6 +489,12 @@
     if (lbl) lbl.textContent = label;
   }
 
+  function slugifyPage(name, idx = 0) {
+    const clean = String(name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (!clean || (idx === 0 && clean === "home")) return idx === 0 ? "index" : `page-${idx + 1}`;
+    return clean;
+  }
+
   BS.normalizeProject = function (raw = {}) {
     const lookObj = BS.LOOKS.find((l) => l.id === raw.look) || BS.LOOKS[0];
     const baseGuide = {
@@ -498,6 +506,19 @@
       sectionPadY: 64,
       containerWidth: 1080
     };
+    const rawHtml = typeof raw.html === "string" ? raw.html : "";
+    let pages = Array.isArray(raw.pages) && raw.pages.length
+      ? raw.pages.map((pg, idx) => ({
+          id: pg.id || (idx === 0 ? "page_home" : BS.uid("page")),
+          name: pg.name || (idx === 0 ? "Home" : `Page ${idx + 1}`),
+          slug: pg.slug || slugifyPage(pg.name, idx),
+          html: typeof pg.html === "string" ? pg.html : (idx === 0 ? rawHtml : "")
+        }))
+      : [{ id: "page_home", name: "Home", slug: "index", html: rawHtml }];
+    let activePageId = pages.some((pg) => pg.id === raw.activePageId) ? raw.activePageId : pages[0].id;
+    const activePg = pages.find((pg) => pg.id === activePageId) || pages[0];
+    if (rawHtml && !activePg.html && pages.length === 1) activePg.html = rawHtml;
+
     return {
       id: raw.id || BS.uid("proj"),
       title: raw.title || "Untitled Site",
@@ -512,10 +533,143 @@
       customCSS: typeof raw.customCSS === "string" ? raw.customCSS : "",
       customJS: typeof raw.customJS === "string" ? raw.customJS : "",
       cursor: { mode: "none", lerp: 0.18, ...(raw.cursor || {}) },
-      html: typeof raw.html === "string" ? raw.html : "",
+      pages,
+      activePageId,
+      html: activePg.html,
       versions: Array.isArray(raw.versions) ? raw.versions : [],
       updatedAt: raw.updatedAt || Date.now()
     };
+  };
+
+  BS.pages = {
+    getAll() {
+      const p = BS.state.project;
+      if (!Array.isArray(p.pages) || !p.pages.length) {
+        p.pages = [{ id: "page_home", name: "Home", slug: "index", html: p.html || "" }];
+        p.activePageId = p.pages[0].id;
+      }
+      return p.pages;
+    },
+    getActive() {
+      const list = this.getAll();
+      return list.find((pg) => pg.id === BS.state.project.activePageId) || list[0];
+    },
+    syncActiveHtml(htmlStr) {
+      const pg = this.getActive();
+      if (pg) pg.html = typeof htmlStr === "string" ? htmlStr : (BS.state.project.html || "");
+    },
+    switchPage(pageId) {
+      const list = this.getAll();
+      const target = list.find((pg) => pg.id === pageId);
+      if (!target) return;
+      this.syncActiveHtml(BS.state.project.html);
+      BS.state.project.activePageId = target.id;
+      BS.state.project.html = target.html || "";
+      BS.state.selectedSecId = null;
+      BS.state.selectedEl = null;
+      BS.canvas?.renderProject();
+      BS.pushHistory("page-switch");
+      BS.scheduleSave();
+      BS.emit("pages:change", { pages: list, activePageId: target.id });
+      BS.workspace?.refreshAllVisible();
+      BS.codeEditor?.refreshOpenEditors();
+      BS.playSound("click");
+    },
+    switchBySlug(slug) {
+      const clean = String(slug || "").replace(/^#\/?/, "").replace(/\.html?$/i, "").replace(/^\/+/, "").toLowerCase();
+      const list = this.getAll();
+      const target = list.find((pg) => pg.slug.toLowerCase() === clean || pg.name.toLowerCase() === clean || (clean === "" && pg.slug === "index"));
+      if (target && target.id !== BS.state.project.activePageId) {
+        this.switchPage(target.id);
+        return true;
+      }
+      return false;
+    },
+    addPage(name = "", starterHtml = "") {
+      this.syncActiveHtml(BS.state.project.html);
+      const list = this.getAll();
+      const num = list.length + 1;
+      const cleanName = (name || "").trim() || `Page ${num}`;
+      let baseSlug = slugifyPage(cleanName, num - 1);
+      let slug = baseSlug;
+      let suffix = 2;
+      while (list.some((pg) => pg.slug === slug)) { slug = `${baseSlug}-${suffix++}`; }
+
+      const brand = BS.esc(BS.state.project.title || "Meridian");
+      const navLinks = list.concat([{ name: cleanName, slug }]).slice(0, 5)
+        .map((pg) => `<a href="${pg.slug === "index" ? "index.html" : `${pg.slug}.html`}" data-page-link="${BS.esc(pg.slug)}" contenteditable="true">${BS.esc(pg.name)}</a>`)
+        .join("");
+
+      const defaultHtml = starterHtml || `
+<header class="bs-section bs-nav" data-sec-id="${BS.uid("sec")}" data-sec-type="navbar" data-sec-label="Navigation bar" data-col-span="12">
+  <div class="bs-inner bs-nav-row">
+    <a href="index.html" data-page-link="index" class="bs-brand" contenteditable="true">${brand}</a>
+    <div class="bs-nav-links">${navLinks}</div>
+  </div>
+</header>
+<section class="bs-section" data-sec-id="${BS.uid("sec")}" data-sec-type="hero" data-sec-label="${BS.esc(cleanName)} hero" data-col-span="12">
+  <div class="bs-inner w-900">
+    <h1 contenteditable="true">${BS.esc(cleanName)}</h1>
+    <p contenteditable="true">Start composing this page by dragging components, charts, or media directly onto the canvas.</p>
+  </div>
+</section>`.trim();
+
+      const newPg = { id: BS.uid("page"), name: cleanName, slug, html: defaultHtml };
+      list.push(newPg);
+      BS.state.project.activePageId = newPg.id;
+      BS.state.project.html = newPg.html;
+      BS.state.selectedSecId = null;
+      BS.state.selectedEl = null;
+      BS.canvas?.renderProject();
+      BS.pushHistory("add-page");
+      BS.saveNow();
+      BS.emit("pages:change", { pages: list, activePageId: newPg.id });
+      BS.workspace?.refreshAllVisible();
+      BS.codeEditor?.refreshOpenEditors();
+      BS.playSound("snap");
+      BS.toast(`Added page "${cleanName}" (/${slug})`);
+      return newPg;
+    },
+    renamePage(pageId, newName) {
+      const list = this.getAll();
+      const idx = list.findIndex((pg) => pg.id === pageId);
+      if (idx < 0) return;
+      const clean = String(newName || "").trim();
+      if (!clean) return;
+      list[idx].name = clean;
+      if (idx > 0) list[idx].slug = slugifyPage(clean, idx);
+      BS.saveNow();
+      BS.emit("pages:change", { pages: list, activePageId: BS.state.project.activePageId });
+      BS.toast(`Renamed page to "${clean}"`);
+    },
+    duplicatePage(pageId) {
+      this.syncActiveHtml(BS.state.project.html);
+      const list = this.getAll();
+      const src = list.find((pg) => pg.id === pageId);
+      if (!src) return;
+      return this.addPage(`${src.name} copy`, src.html);
+    },
+    deletePage(pageId) {
+      const list = this.getAll();
+      if (list.length <= 1) { BS.toast("At least one page is required"); return; }
+      const idx = list.findIndex((pg) => pg.id === pageId);
+      if (idx < 0) return;
+      const removed = list.splice(idx, 1)[0];
+      if (BS.state.project.activePageId === pageId) {
+        const next = list[Math.max(0, idx - 1)];
+        BS.state.project.activePageId = next.id;
+        BS.state.project.html = next.html || "";
+        BS.state.selectedSecId = null;
+        BS.state.selectedEl = null;
+        BS.canvas?.renderProject();
+      }
+      BS.saveNow();
+      BS.emit("pages:change", { pages: list, activePageId: BS.state.project.activePageId });
+      BS.workspace?.refreshAllVisible();
+      BS.codeEditor?.refreshOpenEditors();
+      BS.playSound("pop");
+      BS.toast(`Deleted page "${removed.name}"`);
+    }
   };
 
   let saveTimer = null;
@@ -527,6 +681,7 @@
     dirtyPending = false;
     setSaveBadge("saving", "Saving...");
     try {
+      BS.pages.syncActiveHtml(BS.state.project.html);
       BS.state.project.updatedAt = Date.now();
       try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
       await BS.vfs.put("projects", BS.state.project);
