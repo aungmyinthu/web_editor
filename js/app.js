@@ -54,11 +54,13 @@
       }
 
       if (root) {
+        const frame = document.getElementById("canvas-frame");
+        if (frame) frame.classList.toggle("is-preview", mode === "preview");
         if (mode === "preview") {
           root.querySelectorAll("[contenteditable]").forEach((n) => { n.dataset.wasEditable = "1"; n.removeAttribute("contenteditable"); });
-          document.getElementById("canvas-selection-bar")?.setAttribute("hidden", "");
-          document.getElementById("canvas-el-tag")?.setAttribute("hidden", "");
-          document.getElementById("floating-format-bar")?.setAttribute("hidden", "");
+          ["canvas-selection-bar", "canvas-el-tag", "floating-format-bar", "canvas-media-bar", "media-adjust-popover", "media-resize-right", "media-resize-bottom", "media-resize-corner", "sec-resize-right", "sec-resize-bottom"].forEach((id) => {
+            document.getElementById(id)?.setAttribute("hidden", "");
+          });
           BS.canvas.setZoom(1);
           if (BS.state.project.customJS && BS.state.project.customJS.trim()) {
             try { new Function(BS.state.project.customJS)(); } catch (e) { BS.toast(`Preview JS error: ${e.message}`); }
@@ -141,10 +143,10 @@
       BS.panels.renderMasterTheme(body, true);
     },
 
-    loadTemplate(templateId, createNewProject = false) {
+    async loadTemplate(templateId, createNewProject = false) {
       const tpl = BS.getTemplate(templateId);
       const look = BS.LOOKS.find((l) => l.id === tpl.look) || BS.LOOKS[0];
-      BS.state.project = {
+      const nextProj = {
         ...BS.state.project,
         id: createNewProject ? BS.uid("proj") : BS.state.project.id,
         title: tpl.name,
@@ -159,14 +161,7 @@
         versions: createNewProject ? [] : (BS.state.project.versions || []),
         updatedAt: Date.now()
       };
-      BS.state.selectedSecId = null;
-      BS.state.selectedEl = null;
-      BS.canvas.renderProject();
-      BS.pushHistory("load-template");
-      BS.scheduleSave();
-      syncTopBarUI();
-      BS.workspace.refreshAllVisible();
-      BS.codeEditor.refreshOpenEditors();
+      await BS.activateProject(nextProj, { saveToVfs: true, reason: "load-template" });
       BS.playSound("snap");
       BS.toast(`Loaded template: ${tpl.name}`);
     },
@@ -320,13 +315,16 @@
 
     const lastId = localStorage.getItem("bs_last_project_id");
     const found = projects.find((p) => p.id === lastId) || projects[0];
-    if (found && found.html) {
-      BS.state.project = { ...BS.state.project, ...found };
+    if (found && typeof found.html === "string") {
+      BS.state.project = BS.normalizeProject(found);
+      try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
     } else {
       const defTpl = BS.getTemplate("saas-landing");
       BS.state.project.html = defTpl.build();
       BS.state.project.title = "Meridian Cloud";
+      try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
       await BS.vfs.put("projects", BS.state.project);
+      BS.state.projectsIndex = [BS.state.project];
     }
   }
 
@@ -395,12 +393,8 @@
           ${!isCur ? `<button type="button" class="pill-btn pill-btn-subtle pill-btn-sm" data-del-p>Delete</button>` : ""}
         </div>
       `;
-      row.querySelector("[data-open-p]").addEventListener("click", () => {
-        BS.state.project = { ...proj };
-        BS.state.selectedSecId = null;
-        BS.canvas.renderProject();
-        syncTopBarUI();
-        BS.workspace.refreshAllVisible();
+      row.querySelector("[data-open-p]").addEventListener("click", async () => {
+        await BS.activateProject(proj, { saveToVfs: false, reason: "open-project" });
         modal.hidden = true;
         BS.toast(`Opened "${proj.title}"`);
       });
@@ -414,9 +408,45 @@
     });
   }
 
+  function renderQuickPaletteMenu() {
+    const menu = document.getElementById("quick-palette-menu");
+    if (!menu) return;
+    const curLook = BS.state.project.look;
+    menu.innerHTML = `
+      <div class="panel-heading" style="margin-bottom:4px;">
+        <span>Quick color palettes (${BS.LOOKS.length})</span>
+        <button type="button" class="reset-link-btn" id="qp-open-master">Full studio</button>
+      </div>
+      <div class="qp-grid">
+        ${BS.LOOKS.map((l) => `
+          <button type="button" class="qp-card ${l.id === curLook ? "is-active" : ""}" data-qp-look="${l.id}">
+            <div class="look-swatches">
+              <span class="look-swatch" style="background:${l.tokens["--c-bg"]}"></span>
+              <span class="look-swatch" style="background:${l.tokens["--c-surface"]}"></span>
+              <span class="look-swatch" style="background:${l.tokens["--c-border"]}"></span>
+              <span class="look-swatch" style="background:${l.tokens["--c-primary"]}"></span>
+            </div>
+            <span class="look-name">${BS.esc(l.name)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    menu.querySelector("#qp-open-master").addEventListener("click", () => {
+      menu.hidden = true;
+      BS.app.openMasterThemeModal();
+    });
+    menu.querySelectorAll("[data-qp-look]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        BS.applyLook(btn.dataset.qpLook);
+        renderQuickPaletteMenu();
+      });
+    });
+  }
+
   function bindTopBarControls() {
     document.getElementById("btn-toggle-left")?.addEventListener("click", () => BS.workspace.toggleDockCollapsed("left"));
     document.getElementById("btn-toggle-right")?.addEventListener("click", () => BS.workspace.toggleDockCollapsed("right"));
+    document.getElementById("btn-home")?.addEventListener("click", () => BS.home.open("recent"));
     document.getElementById("btn-projects")?.addEventListener("click", () => BS.app.openProjectsModal("templates"));
     document.getElementById("btn-version-pill")?.addEventListener("click", () => BS.workspace.openPanel("versions"));
 
@@ -454,8 +484,18 @@
     // Dedicated Dark/Light Mode Toggle (ONLY toggles dark/light chrome)
     document.getElementById("btn-theme-toggle")?.addEventListener("click", () => BS.app.toggleEditorTheme());
 
-    // Master Theme Guide & App Settings Modals
-    document.getElementById("btn-master-theme")?.addEventListener("click", () => BS.app.openMasterThemeModal());
+    // Quick Palette Popover & Master Theme Guide
+    const qpTrigger = document.getElementById("btn-quick-palette");
+    const qpMenu = document.getElementById("quick-palette-menu");
+    qpTrigger?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = qpMenu.hidden;
+      document.querySelectorAll(".popover-menu").forEach((m) => { m.hidden = true; });
+      if (willOpen) renderQuickPaletteMenu();
+      qpMenu.hidden = !willOpen;
+      qpTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+
     document.getElementById("btn-app-settings")?.addEventListener("click", () => BS.app.openAppSettingsModal());
     document.getElementById("btn-exit-focus")?.addEventListener("click", () => BS.app.toggleFocusCanvas());
 
@@ -465,11 +505,13 @@
     expTrigger?.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = expMenu.hidden;
+      document.querySelectorAll(".popover-menu").forEach((m) => { m.hidden = true; });
       expMenu.hidden = !willOpen;
       expTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
-    document.addEventListener("click", () => {
-      if (expMenu && !expMenu.hidden) { expMenu.hidden = true; expTrigger?.setAttribute("aria-expanded", "false"); }
+    document.addEventListener("click", (e) => {
+      if (expMenu && !expMenu.hidden && !expMenu.contains(e.target)) { expMenu.hidden = true; expTrigger?.setAttribute("aria-expanded", "false"); }
+      if (qpMenu && !qpMenu.hidden && !qpMenu.contains(e.target)) { qpMenu.hidden = true; qpTrigger?.setAttribute("aria-expanded", "false"); }
     });
 
     document.getElementById("btn-export-html")?.addEventListener("click", () => BS.exporter.downloadHTML());
@@ -495,7 +537,7 @@
     BS.on("canvas:mutated", () => { BS.workspace.refreshPanel("layers"); BS.codeEditor.refreshOpenEditors(); });
     BS.on("recent-blocks:change", () => BS.workspace.refreshPanel("tools"));
     BS.on("project:restored", () => { BS.canvas.renderProject(); syncTopBarUI(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
-    BS.on("project:switched", () => { syncTopBarUI(); BS.workspace.refreshAllVisible(); });
+    BS.on("project:switched", () => { syncTopBarUI(); BS.workspace.refreshAllVisible(); BS.codeEditor.refreshOpenEditors(); });
     BS.on("canvas-theme:change", syncTopBarUI);
     BS.on("versions:change", syncTopBarUI);
     BS.on("assets:change", () => BS.workspace.refreshPanel("assets"));
@@ -537,6 +579,12 @@
       const file = e.target.files?.[0];
       if (!file) return;
       await BS.installExtensionHTML(file.name.replace(/\.html?$/i, ""), await file.text());
+      e.target.value = "";
+    });
+    document.getElementById("project-import-input")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      await BS.home.importFile(file);
       e.target.value = "";
     });
   }

@@ -285,15 +285,15 @@
 
         <div class="field-row">
           <label class="field-label" for="fmt-lh"><span>Line height</span><span class="mono-nums" id="fmt-lh-val">${curLh}</span></label>
-          <input type="range" id="fmt-lh" class="range-input" min="0.95" max="2.2" step="0.05" value="${curLh}">
+          <input type="range" id="fmt-lh" class="range-input" min="0.95" max="2.2" step="0.01" value="${curLh}">
         </div>
         <div class="field-row">
           <label class="field-label" for="fmt-ls"><span>Letter spacing</span><span class="mono-nums" id="fmt-ls-val">${curLs}em</span></label>
-          <input type="range" id="fmt-ls" class="range-input" min="-0.06" max="0.12" step="0.005" value="${curLs}">
+          <input type="range" id="fmt-ls" class="range-input" min="-0.06" max="0.12" step="0.002" value="${curLs}">
         </div>
         <div class="field-row">
           <label class="field-label" for="fmt-ws"><span>Word spacing</span><span class="mono-nums" id="fmt-ws-val">${curWs}em</span></label>
-          <input type="range" id="fmt-ws" class="range-input" min="-0.04" max="0.2" step="0.01" value="${curWs}">
+          <input type="range" id="fmt-ws" class="range-input" min="-0.04" max="0.2" step="0.005" value="${curWs}">
         </div>
         <div class="field-grid-2">
           <div class="field-row">
@@ -333,7 +333,7 @@
 
         <div class="field-row">
           <label class="field-label" for="fmt-indent"><span>First-line indent</span><span class="mono-nums" id="fmt-indent-val">${curIndent}em</span></label>
-          <input type="range" id="fmt-indent" class="range-input" min="0" max="4" step="0.25" value="${curIndent}">
+          <input type="range" id="fmt-indent" class="range-input" min="0" max="4" step="0.05" value="${curIndent}">
         </div>
 
         <div class="field-grid-2">
@@ -457,9 +457,21 @@
       renderFormatPanel(container);
     });
 
-    container.querySelector("#fmt-lh").addEventListener("input", (e) => apply(() => { el.style.lineHeight = e.target.value; container.querySelector("#fmt-lh-val").textContent = e.target.value; }));
-    container.querySelector("#fmt-ls").addEventListener("input", (e) => apply(() => { el.style.letterSpacing = `${e.target.value}em`; container.querySelector("#fmt-ls-val").textContent = `${e.target.value}em`; }));
-    container.querySelector("#fmt-ws").addEventListener("input", (e) => apply(() => { el.style.wordSpacing = `${e.target.value}em`; container.querySelector("#fmt-ws-val").textContent = `${e.target.value}em`; }));
+    // Smooth sliders: live style update on input, single history commit on change
+    const bindSmoothSlider = (sel, valSel, onLive) => {
+      const inp = container.querySelector(sel);
+      if (!inp) return;
+      inp.addEventListener("input", () => {
+        const display = onLive(inp.value);
+        const out = container.querySelector(valSel);
+        if (out) out.textContent = display;
+      });
+      inp.addEventListener("change", () => BS.canvas.syncHTMLFromDOM(true));
+    };
+
+    bindSmoothSlider("#fmt-lh", "#fmt-lh-val", (v) => { el.style.lineHeight = v; return Number(v).toFixed(2); });
+    bindSmoothSlider("#fmt-ls", "#fmt-ls-val", (v) => { el.style.letterSpacing = `${v}em`; return `${Number(v).toFixed(3)}em`; });
+    bindSmoothSlider("#fmt-ws", "#fmt-ws-val", (v) => { el.style.wordSpacing = `${v}em`; return `${Number(v).toFixed(3)}em`; });
     container.querySelector("#fmt-uthick").addEventListener("input", (e) => apply(() => { el.style.textDecorationThickness = `${e.target.value}px`; }));
     container.querySelector("#fmt-uoff").addEventListener("input", (e) => apply(() => { el.style.textUnderlineOffset = `${e.target.value}px`; }));
 
@@ -470,8 +482,8 @@
         renderFormatPanel(container);
       });
     });
-    container.querySelector("#fmt-measure").addEventListener("input", (e) => apply(() => { el.style.maxWidth = `${e.target.value}ch`; container.querySelector("#fmt-measure-val").textContent = `${e.target.value}ch`; }));
-    container.querySelector("#fmt-indent").addEventListener("input", (e) => apply(() => { el.style.textIndent = `${e.target.value}em`; container.querySelector("#fmt-indent-val").textContent = `${e.target.value}em`; }));
+    bindSmoothSlider("#fmt-measure", "#fmt-measure-val", (v) => { el.style.maxWidth = `${v}ch`; return `${v}ch`; });
+    bindSmoothSlider("#fmt-indent", "#fmt-indent-val", (v) => { el.style.textIndent = `${v}em`; return `${Number(v).toFixed(2)}em`; });
     container.querySelector("#fmt-cols").addEventListener("change", (e) => apply(() => { el.style.columnCount = Number(e.target.value) > 1 ? e.target.value : ""; }));
     container.querySelector("#fmt-colgap").addEventListener("input", (e) => apply(() => { el.style.columnGap = `${e.target.value}px`; }));
     container.querySelector("#fmt-wrap").addEventListener("change", (e) => apply(() => { el.style.textWrap = e.target.value; }));

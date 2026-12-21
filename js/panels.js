@@ -269,24 +269,145 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Assets Panel
+     3. Assets & Built-In Image Library Panel + Reusable Image Library Modal
      ------------------------------------------------------------------------ */
+  BS.openImageLibrary = function (onSelect) {
+    const modal = document.getElementById("image-library-modal");
+    const body = document.getElementById("image-library-modal-body");
+    if (!modal || !body) return;
+    modal.hidden = false;
+
+    const uploadedImgs = (BS.state.assets || []).filter((a) => a.kind === "image");
+    const curated = BS.IMAGE_LIBRARY || [];
+
+    body.innerHTML = `
+      <div class="img-lib-dropzone" id="img-lib-dropzone" role="button" tabindex="0">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10.5V3M4.75 6L8 2.75 11.25 6M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="img-lib-dropzone-title">Click to upload photo from computer or drag &amp; drop here</span>
+        <span class="img-lib-dropzone-sub">PNG, JPG, WebP, GIF, SVG · applies directly to your page</span>
+        <input type="file" id="img-lib-file-input" accept="image/*,.svg" hidden>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-heading"><span>Or paste image URL</span></div>
+        <div style="display:flex;gap:6px;">
+          <input type="url" id="img-lib-url" class="field-input" placeholder="https://images.example.com/photo.jpg" aria-label="Custom image URL">
+          <button type="button" class="pill-btn pill-btn-primary pill-btn-sm" id="img-lib-use-url">Use URL</button>
+        </div>
+      </div>
+
+      ${uploadedImgs.length ? `
+        <div class="panel-section">
+          <div class="panel-heading"><span>Your uploaded images (${uploadedImgs.length})</span></div>
+          <div class="img-lib-grid">
+            ${uploadedImgs.map((a) => `
+              <button type="button" class="img-lib-card" data-pick-src="${BS.esc(a.dataUrl)}" data-pick-alt="${BS.esc(a.name)}">
+                <div class="img-lib-thumb"><img src="${a.dataUrl}" alt="${BS.esc(a.name)}"></div>
+                <div class="img-lib-label">${BS.esc(a.name)}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      <div class="panel-section">
+        <div class="panel-heading"><span>Curated image library (${curated.length})</span></div>
+        <div class="img-lib-grid">
+          ${curated.map((item) => `
+            <button type="button" class="img-lib-card" data-pick-src="${BS.esc(item.url)}" data-pick-alt="${BS.esc(item.name)}">
+              <div class="img-lib-thumb"><img src="${item.url}" alt="${BS.esc(item.name)}"></div>
+              <div class="img-lib-label">${BS.esc(item.name)}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    const dropzone = body.querySelector("#img-lib-dropzone");
+    const fileInp = body.querySelector("#img-lib-file-input");
+    const handlePickedFile = async (file) => {
+      if (!file) return;
+      const asset = await BS.saveUploadedMediaAsset(file);
+      if (!asset) return;
+      modal.hidden = true;
+      onSelect(asset.dataUrl, asset.name.replace(/\.[^.]+$/, ""));
+    };
+    dropzone?.addEventListener("click", () => fileInp?.click());
+    dropzone?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInp?.click(); } });
+    fileInp?.addEventListener("change", () => { if (fileInp.files?.[0]) handlePickedFile(fileInp.files[0]); });
+    dropzone?.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+    dropzone?.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+    dropzone?.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("is-dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handlePickedFile(file);
+    });
+    body.querySelector("#img-lib-use-url").addEventListener("click", () => {
+      const url = body.querySelector("#img-lib-url").value.trim();
+      if (!url) return;
+      modal.hidden = true;
+      onSelect(url, "Custom image");
+    });
+    body.querySelectorAll("[data-pick-src]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modal.hidden = true;
+        onSelect(btn.dataset.pickSrc, btn.dataset.pickAlt);
+      });
+    });
+  };
+
   function renderAssetsPanel(container) {
     const assets = BS.state.assets || [];
+    const curated = BS.IMAGE_LIBRARY || [];
     const hasFsApi = typeof window.showDirectoryPicker === "function";
 
     container.innerHTML = `
       <div class="panel-section">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="pill-btn pill-btn-primary pill-btn-sm" id="btn-upload-asset">Upload files</button>
-          ${hasFsApi ? `<button type="button" class="pill-btn pill-btn-sm" id="btn-disk-sync">${BS.state.dirHandle ? "Disk synced" : "Sync local folder"}</button>` : ""}
+          <button type="button" class="pill-btn pill-btn-sm" id="btn-open-img-lib">Image library</button>
+          ${hasFsApi ? `<button type="button" class="pill-btn pill-btn-sm" id="btn-disk-sync">${BS.state.dirHandle ? "Disk synced" : "Sync folder"}</button>` : ""}
         </div>
         <p class="panel-muted" style="margin-top:8px;">Drop images, fonts (.woff2/.ttf), audio, video, or .md files directly onto the canvas.</p>
       </div>
-      <div class="asset-grid" id="assets-grid"></div>
+
+      <div class="panel-section">
+        <div class="panel-heading"><span>Curated image library</span><span class="mono-nums">${curated.length}</span></div>
+        <div class="asset-grid" id="curated-img-grid">
+          ${curated.map((item) => `
+            <div class="asset-card">
+              <div class="asset-thumb"><img src="${item.url}" alt="${BS.esc(item.name)}"></div>
+              <div class="asset-meta">
+                <div class="asset-name" title="${BS.esc(item.name)}">${BS.esc(item.name)}</div>
+                <div class="asset-actions">
+                  <button type="button" class="pill-btn pill-btn-sm" data-cur-ins="${BS.esc(item.id)}">Insert</button>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-heading"><span>Uploaded files</span><span class="mono-nums">${assets.length}</span></div>
+        <div class="asset-grid" id="assets-grid"></div>
+      </div>
     `;
 
     container.querySelector("#btn-upload-asset").addEventListener("click", () => document.getElementById("asset-file-input")?.click());
+    container.querySelector("#btn-open-img-lib").addEventListener("click", () => {
+      BS.openImageLibrary((src, alt) => {
+        BS.canvas.insertRawHTML(`<section class="bs-section" data-sec-id="${BS.uid("sec")}" data-sec-type="figure" data-sec-label="${BS.esc(alt)}" data-col-span="12"><div class="bs-inner w-900"><figure style="margin:0;"><div class="bs-media-box"><img src="${src}" alt="${BS.esc(alt)}"></div><figcaption style="margin-top:10px;font-size:13.5px;color:var(--c-text-muted);" contenteditable="true">${BS.esc(alt)}</figcaption></figure></div></section>`);
+      });
+    });
+    container.querySelectorAll("[data-cur-ins]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = curated.find((c) => c.id === btn.dataset.curIns);
+        if (!item) return;
+        BS.canvas.insertRawHTML(`<section class="bs-section" data-sec-id="${BS.uid("sec")}" data-sec-type="figure" data-sec-label="${BS.esc(item.name)}" data-col-span="12"><div class="bs-inner w-900"><figure style="margin:0;"><div class="bs-media-box"><img src="${item.url}" alt="${BS.esc(item.name)}"></div><figcaption style="margin-top:10px;font-size:13.5px;color:var(--c-text-muted);" contenteditable="true">${BS.esc(item.name)}</figcaption></figure></div></section>`);
+      });
+    });
     container.querySelector("#btn-disk-sync")?.addEventListener("click", async () => {
       try {
         BS.state.dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
@@ -298,7 +419,7 @@
 
     const grid = container.querySelector("#assets-grid");
     if (assets.length === 0) {
-      grid.innerHTML = `<div class="empty-state-box" style="grid-column:1/-1;"><p class="panel-muted">No uploaded assets yet.</p></div>`;
+      grid.innerHTML = `<div class="empty-state-box" style="grid-column:1/-1;"><p class="panel-muted">No uploaded files yet.</p></div>`;
       return;
     }
 
@@ -450,9 +571,12 @@
           </div>
           <div class="field-row" style="margin-top:6px;">
             <label class="field-label" for="mt-radius"><span>Global corner radius</span><span class="mono-nums" id="mt-rad-val">${BS.esc(t["--c-radius"] || "16px")}</span></label>
-            <input type="range" id="mt-radius" class="range-input" min="0" max="28" step="2" value="${parseInt(t["--c-radius"], 10) || 16}">
+            <input type="range" id="mt-radius" class="range-input" min="0" max="28" step="1" value="${parseInt(t["--c-radius"], 10) || 16}">
           </div>
-          <div class="looks-grid" id="looks-grid" style="margin-top:10px;"></div>
+          <div class="panel-heading" style="margin-top:12px;">
+            <span>Preset color palette library (${BS.LOOKS.length})</span>
+          </div>
+          <div class="looks-grid" id="looks-grid" style="margin-top:6px;"></div>
         </div>
       </div>
     `;
@@ -536,8 +660,9 @@
     container.querySelector("#mt-radius").addEventListener("input", (e) => {
       t["--c-radius"] = `${e.target.value}px`;
       container.querySelector("#mt-rad-val").textContent = t["--c-radius"];
-      syncAll();
+      BS.canvas.applyTokensAndStyles();
     });
+    container.querySelector("#mt-radius").addEventListener("change", () => BS.scheduleSave());
 
     const looksGrid = container.querySelector("#looks-grid");
     BS.LOOKS.forEach((look) => {
@@ -548,20 +673,14 @@
         <div class="look-swatches">
           <span class="look-swatch" style="background:${look.tokens["--c-bg"]}"></span>
           <span class="look-swatch" style="background:${look.tokens["--c-surface"]}"></span>
+          <span class="look-swatch" style="background:${look.tokens["--c-border"]}"></span>
           <span class="look-swatch" style="background:${look.tokens["--c-primary"]}"></span>
         </div>
         <span class="look-name">${BS.esc(look.name)}</span>
       `;
       btn.addEventListener("click", () => {
-        p.look = look.id;
-        p.canvasTheme = look.theme;
-        p.tokens = { ...look.tokens };
-        BS.canvas.renderProject();
-        BS.pushHistory("look-change");
-        BS.scheduleSave();
-        BS.emit("canvas-theme:change", p.canvasTheme);
+        BS.applyLook(look.id);
         renderMasterThemeStudio(container, isWideModal);
-        BS.playSound("snap");
       });
       looksGrid.appendChild(btn);
     });
@@ -605,7 +724,10 @@
       : sec.classList.contains("is-surface") ? "is-surface" : "default";
 
     const anchor = el.closest("a");
-    const img = el.tagName === "IMG" ? el : sec.querySelector("img");
+    const mediaTarget = BS.canvas.resolveMediaTarget ? BS.canvas.resolveMediaTarget(el) : (el.tagName === "IMG" ? el : sec.querySelector("img"));
+    const img = (mediaTarget && mediaTarget.tagName === "IMG") ? mediaTarget : (el.tagName === "IMG" ? el : sec.querySelector("img"));
+    const adjCols = sec.querySelector("[data-adjustable-cols]");
+    const curColSpan = sec.getAttribute("data-col-span") || "12";
     const numPx = (val) => { const n = parseInt(val, 10); return isNaN(n) ? 0 : n; };
     const mt = numPx(el.style.marginTop || cs.marginTop), mr = numPx(el.style.marginRight || cs.marginRight);
     const mb = numPx(el.style.marginBottom || cs.marginBottom), ml = numPx(el.style.marginLeft || cs.marginLeft);
@@ -637,6 +759,35 @@
             <input type="text" id="ins-label" class="field-input" value="${BS.esc(sec.dataset.secLabel || "")}">
           </div>
           <div class="field-row">
+            <label class="field-label" for="ins-col-span">Page column width (12-col grid)</label>
+            <select id="ins-col-span" class="field-select">
+              <option value="12" ${curColSpan === "12" ? "selected" : ""}>Full row (12 / 12 cols · 100%)</option>
+              <option value="9" ${curColSpan === "9" ? "selected" : ""}>Three-quarters (9 / 12 cols · 75%)</option>
+              <option value="8" ${curColSpan === "8" ? "selected" : ""}>Two-thirds (8 / 12 cols · 66%)</option>
+              <option value="6" ${curColSpan === "6" ? "selected" : ""}>Half row (6 / 12 cols · 2 per row)</option>
+              <option value="4" ${curColSpan === "4" ? "selected" : ""}>One-third (4 / 12 cols · 3 per row)</option>
+              <option value="3" ${curColSpan === "3" ? "selected" : ""}>Quarter (3 / 12 cols · 4 per row)</option>
+            </select>
+          </div>
+          ${adjCols ? `
+            <div class="field-row" style="padding-top:8px;border-top:1px solid var(--border);">
+              <span class="field-label">Adjustable inner columns</span>
+              <div class="segmented" style="width:100%;justify-content:space-between;">
+                ${[1, 2, 3, 4].map((n) => `<button type="button" class="segmented-btn ${adjCols.children.length === n ? "is-active" : ""}" data-adj-count="${n}">${n} col${n > 1 ? "s" : ""}</button>`).join("")}
+              </div>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="ins-adj-ratio">Column ratio preset</label>
+              <select id="ins-adj-ratio" class="field-select">
+                <option value="equal">Equal widths</option>
+                <option value="1.5fr 1fr">60 / 40 split</option>
+                <option value="1fr 1.5fr">40 / 60 split</option>
+                <option value="1fr 2fr 1fr">25 / 50 / 25 focus</option>
+                <option value="2fr 1fr">67 / 33 wide</option>
+              </select>
+            </div>
+          ` : ""}
+          <div class="field-row">
             <label class="field-label" for="ins-surface">Surface role</label>
             <select id="ins-surface" class="field-select">
               <option value="default" ${curSurface === "default" ? "selected" : ""}>Canvas base</option>
@@ -666,9 +817,18 @@
             </div>
           </div>
           ${anchor ? `<div class="field-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);"><label class="field-label" for="ins-href">Link URL</label><input type="text" id="ins-href" class="field-input mono-nums" value="${BS.esc(anchor.getAttribute("href") || "")}"></div>` : ""}
-          ${img ? `
-            <div class="field-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);"><label class="field-label" for="ins-img-alt">Image alt text</label><input type="text" id="ins-img-alt" class="field-input" value="${BS.esc(img.getAttribute("alt") || "")}"></div>
-            <div class="field-row"><label class="field-label" for="ins-img-fit">Object fit</label><select id="ins-img-fit" class="field-select"><option value="cover" ${img.style.objectFit !== "contain" ? "selected" : ""}>Cover</option><option value="contain" ${img.style.objectFit === "contain" ? "selected" : ""}>Contain</option></select></div>
+          ${(mediaTarget || img) ? `
+            <div class="field-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <span class="field-label">Direct media</span>
+              <div style="display:flex;gap:6px;margin-top:4px;">
+                <button type="button" class="pill-btn pill-btn-primary pill-btn-sm" id="ins-upload-media" style="flex:1;">Upload file</button>
+                <button type="button" class="pill-btn pill-btn-sm" id="ins-swap-img" style="flex:1;">Image library</button>
+              </div>
+            </div>
+            ${img ? `
+              <div class="field-row"><label class="field-label" for="ins-img-alt">Image alt text</label><input type="text" id="ins-img-alt" class="field-input" value="${BS.esc(img.getAttribute("alt") || "")}"></div>
+              <div class="field-row"><label class="field-label" for="ins-img-fit">Object fit</label><select id="ins-img-fit" class="field-select"><option value="cover" ${img.style.objectFit !== "contain" ? "selected" : ""}>Cover</option><option value="contain" ${img.style.objectFit === "contain" ? "selected" : ""}>Contain</option></select></div>
+            ` : ""}
           ` : ""}
         </div>
       </details>
@@ -753,7 +913,7 @@
           </div>
           <div class="field-row" style="margin-top:8px;">
             <label class="field-label" for="ins-opacity"><span>Opacity</span><span class="mono-nums" id="ins-op-val">${curOpacity}%</span></label>
-            <input type="range" id="ins-opacity" class="range-input" min="10" max="100" step="5" value="${curOpacity}">
+            <input type="range" id="ins-opacity" class="range-input" min="10" max="100" step="1" value="${curOpacity}">
           </div>
         </div>
       </details>
@@ -797,6 +957,39 @@
     container.querySelector("#ins-open-type")?.addEventListener("click", () => BS.workspace.openPanel("format"));
 
     container.querySelector("#ins-label").addEventListener("change", (e) => { sec.dataset.secLabel = e.target.value.trim() || "Section"; commit(); BS.canvas.selectSection(sec.dataset.secId, el); });
+    container.querySelector("#ins-col-span").addEventListener("change", (e) => BS.canvas.setSectionSpan(sec.dataset.secId, Number(e.target.value)));
+    if (adjCols) {
+      container.querySelectorAll("[data-adj-count]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.dataset.adjCount);
+          while (adjCols.children.length < target) {
+            const c = document.createElement("div");
+            c.className = "bs-card";
+            c.innerHTML = `<h3 contenteditable="true">Column 0${adjCols.children.length + 1}</h3><p contenteditable="true">Editable column card inside your adjustable grid.</p>`;
+            adjCols.appendChild(c);
+          }
+          while (adjCols.children.length > target) adjCols.lastElementChild.remove();
+          adjCols.dataset.colCount = String(target);
+          adjCols.style.setProperty("--cols-template", `repeat(${target}, minmax(0, 1fr))`);
+          commit();
+          renderInspectorPanel(container);
+        });
+      });
+      container.querySelector("#ins-adj-ratio")?.addEventListener("change", (e) => {
+        const v = e.target.value;
+        adjCols.style.setProperty("--cols-template", v === "equal" ? `repeat(${adjCols.children.length}, minmax(0, 1fr))` : v);
+        commit();
+      });
+    }
+    container.querySelector("#ins-upload-media")?.addEventListener("click", () => {
+      BS.canvas.openDirectMediaUpload(mediaTarget || img);
+    });
+    container.querySelector("#ins-swap-img")?.addEventListener("click", () => {
+      BS.openImageLibrary((src, alt) => {
+        BS.canvas.applyMediaUrlToTarget(mediaTarget || img, src, alt, "image");
+        renderInspectorPanel(container);
+      });
+    });
     container.querySelector("#ins-surface").addEventListener("change", (e) => { sec.classList.remove("is-surface", "is-surface-alt", "is-inverted"); if (e.target.value !== "default") sec.classList.add(e.target.value); commit(); });
     container.querySelector("#ins-width")?.addEventListener("change", (e) => { inner.classList.remove("w-680", "w-900", "w-1280", "w-full"); if (e.target.value !== "default") inner.classList.add(e.target.value); commit(); });
     [["#ins-hide-d", "data-hide-desktop"], ["#ins-hide-t", "data-hide-tablet"], ["#ins-hide-m", "data-hide-mobile"]].forEach(([sel, attr]) => {
@@ -855,10 +1048,13 @@
       }, { allowClear: true, onSelectToken: (cssVar) => { el.style.border = `1px solid ${cssVar}`; commit(); renderInspectorPanel(container); } });
     });
 
-    container.querySelector("#ins-rad").addEventListener("input", (e) => { el.style.borderRadius = `${e.target.value}px`; commit(); });
+    container.querySelector("#ins-rad").addEventListener("input", (e) => { el.style.borderRadius = `${e.target.value}px`; });
+    container.querySelector("#ins-rad").addEventListener("change", commit);
     container.querySelector("#ins-shadow").addEventListener("change", (e) => { el.style.boxShadow = e.target.value === "none" ? "" : e.target.value; commit(); });
-    container.querySelector("#ins-opacity").addEventListener("input", (e) => { el.style.opacity = String(Number(e.target.value) / 100); container.querySelector("#ins-op-val").textContent = `${e.target.value}%`; commit(); });
-    container.querySelector("#ins-blur").addEventListener("input", (e) => { const v = Number(e.target.value); el.style.filter = v > 0 ? `blur(${v}px)` : ""; container.querySelector("#ins-blur-val").textContent = `${v}px`; commit(); });
+    container.querySelector("#ins-opacity").addEventListener("input", (e) => { el.style.opacity = String(Number(e.target.value) / 100); container.querySelector("#ins-op-val").textContent = `${e.target.value}%`; });
+    container.querySelector("#ins-opacity").addEventListener("change", commit);
+    container.querySelector("#ins-blur").addEventListener("input", (e) => { const v = Number(e.target.value); el.style.filter = v > 0 ? `blur(${v}px)` : ""; container.querySelector("#ins-blur-val").textContent = `${v}px`; });
+    container.querySelector("#ins-blur").addEventListener("change", commit);
     container.querySelector("#ins-hover").addEventListener("change", (e) => { if (e.target.value === "none") el.removeAttribute("data-hover"); else el.setAttribute("data-hover", e.target.value); commit(); });
     container.querySelector("#ins-cursor-lbl").addEventListener("change", (e) => { const v = e.target.value.trim(); if (v) el.setAttribute("data-cursor", v); else el.removeAttribute("data-cursor"); commit(); });
 
@@ -905,7 +1101,7 @@
         <div class="panel-heading"><span>Magnetic pointer pull</span></div>
         <div class="field-row">
           <label class="field-label" for="mot-mag"><span>Strength on selected element</span><span class="mono-nums" id="mot-mag-val">${curMag}</span></label>
-          <input type="range" id="mot-mag" class="range-input" min="0" max="0.35" step="0.05" value="${curMag}" ${el ? "" : "disabled"}>
+          <input type="range" id="mot-mag" class="range-input" min="0" max="0.35" step="0.01" value="${curMag}" ${el ? "" : "disabled"}>
         </div>
       </div>
       <div class="panel-section">
@@ -927,9 +1123,11 @@
     `;
 
     container.querySelector("#mot-scroll")?.addEventListener("change", (e) => { if (!sec) return; if (e.target.value === "none") sec.removeAttribute("data-motion"); else sec.setAttribute("data-motion", e.target.value); BS.canvas.syncHTMLFromDOM(true); });
-    container.querySelector("#mot-mag")?.addEventListener("input", (e) => { if (!el) return; const v = parseFloat(e.target.value); container.querySelector("#mot-mag-val").textContent = String(v); if (v > 0) el.setAttribute("data-magnetic", String(v)); else el.removeAttribute("data-magnetic"); BS.canvas.syncHTMLFromDOM(true); });
+    container.querySelector("#mot-mag")?.addEventListener("input", (e) => { if (!el) return; const v = parseFloat(e.target.value); container.querySelector("#mot-mag-val").textContent = String(v); if (v > 0) el.setAttribute("data-magnetic", String(v)); else el.removeAttribute("data-magnetic"); });
+    container.querySelector("#mot-mag")?.addEventListener("change", () => BS.canvas.syncHTMLFromDOM(true));
     container.querySelector("#cur-mode").addEventListener("change", (e) => { BS.state.project.cursor = { ...cursorCfg, mode: e.target.value }; BS.canvas.applyCursorConfig(); BS.scheduleSave(); BS.toast(`Cursor preset: ${e.target.value}`); });
-    container.querySelector("#cur-lerp").addEventListener("input", (e) => { const val = parseFloat(e.target.value); BS.state.project.cursor = { ...BS.state.project.cursor, lerp: val }; container.querySelector("#cur-lerp-val").textContent = String(val); BS.scheduleSave(); });
+    container.querySelector("#cur-lerp").addEventListener("input", (e) => { const val = parseFloat(e.target.value); BS.state.project.cursor = { ...BS.state.project.cursor, lerp: val }; container.querySelector("#cur-lerp-val").textContent = String(val); });
+    container.querySelector("#cur-lerp").addEventListener("change", () => BS.scheduleSave());
   }
 
   /* ------------------------------------------------------------------------

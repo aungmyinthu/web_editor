@@ -91,83 +91,152 @@
   BS.LOOKS = [
     {
       id: "monochrome-dark",
-      name: "Monochrome dark",
+      name: "Obsidian graphite",
       theme: "dark",
-      tokens: {
-        "--c-bg": "#0c0c0e",
-        "--c-surface": "#141417",
-        "--c-surface-alt": "#1c1c21",
-        "--c-border": "#27272d",
-        "--c-text": "#e4e4e7",
-        "--c-text-muted": "#9898a2",
-        "--c-primary": "#e4e4e7",
-        "--c-primary-ink": "#111113",
-        "--c-radius": "16px"
-      }
+      tokens: { "--c-bg": "#0c0c0e", "--c-surface": "#141417", "--c-surface-alt": "#1c1c21", "--c-border": "#27272d", "--c-text": "#e4e4e7", "--c-text-muted": "#9898a2", "--c-primary": "#e4e4e7", "--c-primary-ink": "#111113", "--c-radius": "16px" }
     },
     {
-      id: "paper-light",
-      name: "Paper light",
-      theme: "light",
-      tokens: {
-        "--c-bg": "#f8f8f6",
-        "--c-surface": "#ffffff",
-        "--c-surface-alt": "#efefe9",
-        "--c-border": "#e1e1da",
-        "--c-text": "#18181b",
-        "--c-text-muted": "#61616a",
-        "--c-primary": "#18181b",
-        "--c-primary-ink": "#fafaf9",
-        "--c-radius": "14px"
-      }
+      id: "warm-charcoal",
+      name: "Warm charcoal",
+      theme: "dark",
+      tokens: { "--c-bg": "#121110", "--c-surface": "#1a1816", "--c-surface-alt": "#24211e", "--c-border": "#302c28", "--c-text": "#ebe5dc", "--c-text-muted": "#a3998c", "--c-primary": "#e8dfd2", "--c-primary-ink": "#141210", "--c-radius": "14px" }
     },
     {
-      id: "warm-editorial",
-      name: "Warm editorial",
-      theme: "light",
-      tokens: {
-        "--c-bg": "#f5f1ea",
-        "--c-surface": "#fcfaf5",
-        "--c-surface-alt": "#ebe4d7",
-        "--c-border": "#dcd2c1",
-        "--c-text": "#221e1a",
-        "--c-text-muted": "#6c6358",
-        "--c-primary": "#2a241e",
-        "--c-primary-ink": "#fcfaf5",
-        "--c-radius": "10px"
-      }
-    },
-    {
-      id: "swiss-grid",
-      name: "Swiss grid",
-      theme: "light",
-      tokens: {
-        "--c-bg": "#ffffff",
-        "--c-surface": "#f7f7f7",
-        "--c-surface-alt": "#ededed",
-        "--c-border": "#d4d4d4",
-        "--c-text": "#141414",
-        "--c-text-muted": "#555555",
-        "--c-primary": "#c93b22",
-        "--c-primary-ink": "#ffffff",
-        "--c-radius": "4px"
-      }
+      id: "midnight-slate",
+      name: "Midnight slate",
+      theme: "dark",
+      tokens: { "--c-bg": "#0b0f16", "--c-surface": "#121822", "--c-surface-alt": "#1a2230", "--c-border": "#263142", "--c-text": "#e2e8f0", "--c-text-muted": "#94a3b8", "--c-primary": "#cbd5e1", "--c-primary-ink": "#0b0f16", "--c-radius": "16px" }
     },
     {
       id: "forest-ink",
       name: "Forest ink",
       theme: "dark",
-      tokens: {
-        "--c-bg": "#0e1612",
-        "--c-surface": "#15211b",
-        "--c-surface-alt": "#1d2d25",
-        "--c-border": "#283c32",
-        "--c-text": "#e4ebe6",
-        "--c-text-muted": "#9ab0a3",
-        "--c-primary": "#c9e2c5",
-        "--c-primary-ink": "#0e1612",
-        "--c-radius": "16px"
-      }
+      tokens: { "--c-bg": "#0e1612", "--c-surface": "#15211b", "--c-surface-alt": "#1d2d25", "--c-border": "#283c32", "--c-text": "#e4ebe6", "--c-text-muted": "#9ab0a3", "--c-primary": "#c9e2c5", "--c-primary-ink": "#0e1612", "--c-radius": "16px" }
+    },
+    {
+      id: "espresso-umber",
+      name: "Espresso umber",
+      theme: "dark",
+      tokens: { "--c-bg": "#15110f", "--c-surface": "#1f1916", "--c-surface-alt": "#29211d", "--c-border": "#3a2e28", "--c-text": "#f0e6df", "--c-text-muted": "#b09c8f", "--c-primary": "#d9a982", "--c-primary-ink": "#15110f", "--c-radius": "12px" }
+    },
+    {
+      id: "deep-marine",
+      name: "Deep marine",
+      theme: "dark",
+      tokens: { "--c-bg": "#091318", "--c-surface": "#101e26", "--c-surface-alt": "#172a35", "--c-border": "#223b4a", "--c-text": "#e2f0f5", "--c-text-muted": "#8eb0bf", "--c-primary": "#8bd3e6", "--c-primary-ink": "#091318", "--c-radius": "14px" }
+    },
+    {
+      id: "paper-light",
+      name: "Paper light",
+      theme: "light",
+      tokens: { "--c-bg": "#f8f8f6", "--c-surface": "#ffffff", "--c-surface-alt": "#efefe9", "--c-border": "#e1e1da", "--c-text": "#18181b", "--c-text-muted": "#61616a", "--c-primary": "#18181b", "--c-primary-ink": "#fafaf9", "--c-radius": "14px" }
+    },
+    {
+      id: "warm-editorial",
+      name: "Warm editorial",
+      theme: "light",
+      tokens: { "--c-bg": "#f5f1ea", "--c-surface": "#fcfaf5", "--c-surface-alt": "#ebe4d7", "--c-border": "#dcd2c1", "--c-text": "#221e1a", "--c-text-muted": "#6c6358", "--c-primary": "#2a241e", "--c-primary-ink": "#fcfaf5", "--c-radius": "10px" }
+    },
+    {
+      id: "swiss-grid",
+      name: "Swiss grid",
+      theme: "light",
+      tokens: { "--c-bg": "#ffffff", "--c-surface": "#f7f7f7", "--c-surface-alt": "#ededed", "--c-border": "#d4d4d4", "--c-text": "#141414", "--c-text-muted": "#555555", "--c-primary": "#c93b22", "--c-primary-ink": "#ffffff", "--c-radius": "4px" }
+    },
+    {
+      id: "alabaster-stone",
+      name: "Alabaster stone",
+      theme: "light",
+      tokens: { "--c-bg": "#f2f1ee", "--c-surface": "#faf9f7", "--c-surface-alt": "#e6e4df", "--c-border": "#d6d3cc", "--c-text": "#262421", "--c-text-muted": "#6e6a63", "--c-primary": "#44403c", "--c-primary-ink": "#faf9f7", "--c-radius": "16px" }
+    },
+    {
+      id: "sage-linen",
+      name: "Sage linen",
+      theme: "light",
+      tokens: { "--c-bg": "#f1f4f1", "--c-surface": "#fafcfa", "--c-surface-alt": "#e3eae4", "--c-border": "#cfd9d1", "--c-text": "#1b261e", "--c-text-muted": "#586b5e", "--c-primary": "#284734", "--c-primary-ink": "#f5faf6", "--c-radius": "14px" }
+    },
+    {
+      id: "nordic-mist",
+      name: "Nordic mist",
+      theme: "light",
+      tokens: { "--c-bg": "#f2f5f8", "--c-surface": "#ffffff", "--c-surface-alt": "#e4ebf1", "--c-border": "#cfd9e3", "--c-text": "#16212e", "--c-text-muted": "#5a6b7d", "--c-primary": "#1e3a5f", "--c-primary-ink": "#ffffff", "--c-radius": "12px" }
+    }
+  ];
+
+  BS.applyLook = function (lookId) {
+    const look = BS.LOOKS.find((l) => l.id === lookId);
+    if (!look) return;
+    const p = BS.state.project;
+    p.look = look.id;
+    p.canvasTheme = look.theme;
+    p.tokens = { ...look.tokens };
+    BS.canvas?.renderProject();
+    BS.pushHistory("look-change");
+    BS.scheduleSave();
+    BS.emit("canvas-theme:change", p.canvasTheme);
+    BS.workspace?.refreshPanel("tokens");
+    BS.playSound("snap");
+    BS.toast(`Applied palette: ${look.name}`);
+  };
+
+  function svgDataUrl(svg) {
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+  }
+
+  BS.IMAGE_LIBRARY = [
+    {
+      id: "img_arch_concrete",
+      name: "Concrete Pavilion",
+      category: "Architecture",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#18191c"/><rect x="70" y="90" width="360" height="320" fill="#25272d" stroke="#3c3f4a"/><rect x="330" y="150" width="390" height="260" fill="#2f323a" stroke="#4d5160"/><line x1="70" y1="410" x2="720" y2="410" stroke="#767a8a" stroke-width="2"/><circle cx="620" cy="110" r="32" fill="none" stroke="#6a6e7e" stroke-width="1.5"/></svg>`)
+    },
+    {
+      id: "img_warm_arch",
+      name: "Warm Courtyard",
+      category: "Architecture",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#ebe4d7"/><path d="M120 420V220a140 140 0 0 1 280 0v200z" fill="#d9cebc"/><rect x="440" y="130" width="240" height="290" fill="#f7f3eb" stroke="#c8baa5"/><line x1="80" y1="420" x2="720" y2="420" stroke="#8a7c69" stroke-width="1.5"/></svg>`)
+    },
+    {
+      id: "img_studio_ui",
+      name: "Minimal Dashboard",
+      category: "Product",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#111215"/><rect x="40" y="40" width="720" height="420" rx="18" fill="#181a1f" stroke="#2c303a"/><rect x="64" y="96" width="160" height="340" rx="10" fill="#121318" stroke="#252830"/><rect x="244" y="96" width="492" height="160" rx="10" fill="#121318" stroke="#252830"/><path d="M270 220 C340 155, 420 190, 500 140 C580 100, 650 165, 710 120" stroke="#d4d4dc" stroke-width="2" fill="none"/><rect x="244" y="276" width="236" height="160" rx="10" fill="#121318" stroke="#252830"/><rect x="500" y="276" width="236" height="160" rx="10" fill="#121318" stroke="#252830"/></svg>`)
+    },
+    {
+      id: "img_acoustic_hw",
+      name: "Acoustic Monitor",
+      category: "Product",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#101113"/><rect x="150" y="75" width="500" height="350" rx="28" fill="#1a1c20" stroke="#31343d" stroke-width="1.5"/><circle cx="320" cy="250" r="102" fill="#121316" stroke="#424652" stroke-width="1.5"/><circle cx="320" cy="250" r="46" fill="#202229" stroke="#5b6070"/><circle cx="536" cy="195" r="44" fill="#121316" stroke="#424652"/></svg>`)
+    },
+    {
+      id: "img_ceramic_still",
+      name: "Stoneware Vessels",
+      category: "Editorial",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#e8e4dc"/><ellipse cx="400" cy="400" rx="250" ry="24" fill="#d5cfc4"/><rect x="260" y="180" width="130" height="215" rx="48" fill="#3a3835"/><rect x="425" y="235" width="115" height="160" rx="36" fill="#c7bfb1" stroke="#9e9587"/></svg>`)
+    },
+    {
+      id: "img_forest_mist",
+      name: "Nordic Ridge",
+      category: "Landscape",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#131c18"/><path d="M0 320 L180 210 L350 290 L560 155 L800 270 V500 H0 Z" fill="#1c2a23"/><path d="M0 385 L220 280 L430 355 L640 245 L800 325 V500 H0 Z" fill="#26382f"/><circle cx="620" cy="105" r="36" fill="#c9d9ce" fill-opacity="0.22"/></svg>`)
+    },
+    {
+      id: "img_swiss_poster",
+      name: "Swiss Grid Study",
+      category: "Abstract",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#f5f5f3"/><g stroke="#d5d5d0" stroke-width="1"><line x1="200" y1="0" x2="200" y2="500"/><line x1="400" y1="0" x2="400" y2="500"/><line x1="600" y1="0" x2="600" y2="500"/><line x1="0" y1="166" x2="800" y2="166"/><line x1="0" y1="333" x2="800" y2="333"/></g><circle cx="400" cy="250" r="110" fill="#1c1c1f"/><rect x="400" y="166" width="200" height="167" fill="#c93b22" fill-opacity="0.88"/></svg>`)
+    },
+    {
+      id: "img_topo_lines",
+      name: "Contour Elevation",
+      category: "Abstract",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#101318"/><g fill="none" stroke="#536275" stroke-width="1.2" opacity="0.6"><ellipse cx="400" cy="250" rx="340" ry="180"/><ellipse cx="400" cy="250" rx="270" ry="142"/><ellipse cx="400" cy="250" rx="200" ry="104"/><ellipse cx="400" cy="250" rx="130" ry="68"/><ellipse cx="400" cy="250" rx="64" ry="34"/></g></svg>`)
+    },
+    {
+      id: "img_linen_light",
+      name: "Gallery Wall",
+      category: "Editorial",
+      url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#f4f3ef"/><rect x="180" y="80" width="200" height="270" fill="#ffffff" stroke="#d9d6ce" stroke-width="2"/><rect x="206" y="106" width="148" height="218" fill="#e6e3db"/><rect x="420" y="120" width="200" height="230" fill="#ffffff" stroke="#d9d6ce" stroke-width="2"/><rect x="446" y="146" width="148" height="178" fill="#232327"/></svg>`)
     }
   ];
 
@@ -375,6 +444,18 @@
         tx.onerror = () => res();
       });
     },
+    async get(store, id) {
+      const db = await openDB();
+      if (!db) {
+        try { return JSON.parse(localStorage.getItem(`bs_${store}_${id}`) || "null"); } catch (_) { return null; }
+      }
+      return new Promise((res) => {
+        const tx = db.transaction(store, "readonly");
+        const req = tx.objectStore(store).get(id);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+    },
     async getAll(store) {
       const db = await openDB();
       if (!db) return [];
@@ -406,35 +487,128 @@
     if (lbl) lbl.textContent = label;
   }
 
+  BS.normalizeProject = function (raw = {}) {
+    const lookObj = BS.LOOKS.find((l) => l.id === raw.look) || BS.LOOKS[0];
+    const baseGuide = {
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      baseSize: 16,
+      lineHeight: 1.6,
+      sectionPadY: 64,
+      containerWidth: 1080
+    };
+    return {
+      id: raw.id || BS.uid("proj"),
+      title: raw.title || "Untitled Site",
+      templateId: raw.templateId || "custom",
+      canvasTheme: raw.canvasTheme || lookObj.theme || "dark",
+      look: raw.look || lookObj.id,
+      tokens: { ...lookObj.tokens, ...(raw.tokens || {}) },
+      customPalette: Array.isArray(raw.customPalette) ? raw.customPalette : [],
+      masterGuide: { ...baseGuide, ...(raw.masterGuide || {}) },
+      googleFonts: Array.isArray(raw.googleFonts) && raw.googleFonts.length ? raw.googleFonts : ["Inter", "Plus Jakarta Sans", "JetBrains Mono"],
+      fontPairing: raw.fontPairing || "jakarta-inter",
+      customCSS: typeof raw.customCSS === "string" ? raw.customCSS : "",
+      customJS: typeof raw.customJS === "string" ? raw.customJS : "",
+      cursor: { mode: "none", lerp: 0.18, ...(raw.cursor || {}) },
+      html: typeof raw.html === "string" ? raw.html : "",
+      versions: Array.isArray(raw.versions) ? raw.versions : [],
+      updatedAt: raw.updatedAt || Date.now()
+    };
+  };
+
   let saveTimer = null;
+  let dirtyPending = false;
+
+  BS.saveNow = async function () {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    dirtyPending = false;
+    setSaveBadge("saving", "Saving...");
+    try {
+      BS.state.project.updatedAt = Date.now();
+      try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
+      await BS.vfs.put("projects", BS.state.project);
+      const all = await BS.vfs.getAll("projects");
+      BS.state.projectsIndex = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (BS.state.dirHandle && BS.exportStandaloneHTML) {
+        try {
+          const fh = await BS.state.dirHandle.getFileHandle("index.html", { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(BS.exportStandaloneHTML());
+          await writable.close();
+        } catch (_) {}
+      }
+      setSaveBadge("saved", "Saved");
+      BS.emit("project:saved", BS.state.project);
+    } catch (err) {
+      console.error("[BeStudio save error]", err);
+      setSaveBadge("error", "Save error");
+      BS.toast("Could not save workspace changes");
+    }
+  };
+
   BS.scheduleSave = function () {
+    dirtyPending = true;
+    try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
     setSaveBadge("unsaved", "Unsaved");
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
-      setSaveBadge("saving", "Saving...");
-      try {
-        BS.state.project.updatedAt = Date.now();
-        await BS.vfs.put("projects", BS.state.project);
-        try { localStorage.setItem("bs_last_project_id", BS.state.project.id); } catch (_) {}
-        const all = await BS.vfs.getAll("projects");
-        BS.state.projectsIndex = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        if (BS.state.dirHandle && BS.exportStandaloneHTML) {
-          try {
-            const fh = await BS.state.dirHandle.getFileHandle("index.html", { create: true });
-            const writable = await fh.createWritable();
-            await writable.write(BS.exportStandaloneHTML());
-            await writable.close();
-          } catch (_) {}
-        }
-        setSaveBadge("saved", "Saved");
-        BS.emit("project:saved", BS.state.project);
-      } catch (err) {
-        console.error("[BeStudio save error]", err);
-        setSaveBadge("error", "Save error");
-        BS.toast("Could not save workspace changes");
-      }
-    }, 420);
+    saveTimer = setTimeout(() => { BS.saveNow(); }, 420);
   };
+
+  BS.activateProject = async function (projectData, opts = {}) {
+    const { saveToVfs = false, reason = "switch" } = opts;
+
+    // Flush any unsaved edits on the previous project before switching away!
+    if (dirtyPending && BS.state.project && BS.state.project.id !== projectData?.id) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      dirtyPending = false;
+      BS.state.project.updatedAt = Date.now();
+      await BS.vfs.put("projects", BS.state.project);
+    } else {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      dirtyPending = false;
+    }
+
+    // If opening an existing saved project without overwriting it, pull the freshest copy from IndexedDB
+    let source = projectData;
+    if (!saveToVfs && projectData?.id) {
+      const fresh = await BS.vfs.get("projects", projectData.id);
+      if (fresh) source = fresh;
+    }
+
+    const proj = BS.normalizeProject(source);
+    BS.state.project = proj;
+    BS.state.selectedSecId = null;
+    BS.state.selectedEl = null;
+
+    // Persist active project ID synchronously BEFORE any async VFS call so browser refresh always reloads this exact project!
+    try { localStorage.setItem("bs_last_project_id", proj.id); } catch (_) {}
+
+    if (saveToVfs) {
+      proj.updatedAt = Date.now();
+      await BS.vfs.put("projects", proj);
+    }
+    const all = await BS.vfs.getAll("projects");
+    BS.state.projectsIndex = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    history.past = [];
+    history.future = [];
+    BS.canvas?.renderProject();
+    BS.pushHistory(reason);
+    setSaveBadge("saved", "Saved");
+    BS.emit("project:switched", proj);
+    return proj;
+  };
+
+  window.addEventListener("beforeunload", () => {
+    try {
+      if (BS.state.project?.id) localStorage.setItem("bs_last_project_id", BS.state.project.id);
+    } catch (_) {}
+  });
 
   BS.createVersion = function (label) {
     const root = document.getElementById("canvas-root");

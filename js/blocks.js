@@ -29,6 +29,9 @@
     navbar: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="3.5" rx="1" stroke="currentColor" stroke-width="1.25"/><path d="M2 10.5h12M2 13h7" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
     container: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5" stroke="currentColor" stroke-width="1.25"/></svg>',
     split: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="5.2" height="10" rx="1.2" stroke="currentColor" stroke-width="1.25"/><rect x="8.8" y="3" width="5.2" height="10" rx="1.2" stroke="currentColor" stroke-width="1.25"/></svg>',
+    "adjustable-cols": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="1.75" y="3" width="3.5" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="6.25" y="3" width="3.5" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="10.75" y="3" width="3.5" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "bento-grid": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="7" height="6" rx="1.2" stroke="currentColor" stroke-width="1.2"/><rect x="10.5" y="2.5" width="3.5" height="6" rx="1.2" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="10" width="4.5" height="3.5" rx="1.2" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="10" width="6" height="3.5" rx="1.2" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "image-cards": '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="1.75" y="3" width="5.5" height="10" rx="1.2" stroke="currentColor" stroke-width="1.2"/><rect x="8.75" y="3" width="5.5" height="10" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M1.75 8.5h5.5M8.75 8.5h5.5" stroke="currentColor" stroke-width="1.1"/></svg>',
     divider: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M6 4.5L8 2.5l2 2M6 11.5L8 13.5l2-2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     footer: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="9.5" width="12" height="3.5" rx="1" stroke="currentColor" stroke-width="1.25"/><path d="M2 4h12M2 6.5h8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
     hero: '<svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M4.5 6.5h7M6 9.5h4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
@@ -107,6 +110,74 @@
               <div class="bs-media-box">${placeholderSvg("Split column visual")}</div>
             </div>
           `)
+        },
+        {
+          id: "adjustable-cols",
+          name: "Adjustable columns",
+          desc: "Flexible 1 to 4 column grid with ratio controls",
+          tags: "columns flexible ratio grid layout multi-column",
+          create: () => secWrap("Adjustable columns", "adjustable-cols", `
+            <div class="bs-inner">
+              <div class="bs-cols-adjustable" data-adjustable-cols="true" data-col-count="3" style="--cols-template: repeat(3, minmax(0, 1fr));">
+                <div class="bs-card">
+                  <h3 contenteditable="true">Column 01</h3>
+                  <p contenteditable="true">Adjust column count (1 to 4) or column ratio presets inside the Design inspector.</p>
+                </div>
+                <div class="bs-card">
+                  <h3 contenteditable="true">Column 02</h3>
+                  <p contenteditable="true">Drag the right edge of any section to place two or three sections side-by-side on the page grid.</p>
+                </div>
+                <div class="bs-card">
+                  <h3 contenteditable="true">Column 03</h3>
+                  <p contenteditable="true">Automatically adapts cleanly across desktop, tablet, and mobile breakpoints.</p>
+                </div>
+              </div>
+            </div>
+          `)
+        },
+        {
+          id: "bento-grid",
+          name: "Bento grid",
+          desc: "Asymmetric 12-column showcase grid with feature & media cells",
+          tags: "bento grid cards showcase modular layout",
+          create: () => {
+            const imgA = BS.IMAGE_LIBRARY?.[2]?.url || "";
+            const imgB = BS.IMAGE_LIBRARY?.[5]?.url || "";
+            return secWrap("Bento grid", "bento-grid", `
+              <div class="bs-inner">
+                <div style="margin-bottom:24px;">
+                  <h2 contenteditable="true">Modular overview</h2>
+                  <p contenteditable="true">Balanced asymmetric bento layout with editable copy, live metrics, and swappable imagery.</p>
+                </div>
+                <div class="bs-bento-grid">
+                  <div class="bs-card bs-bento-span-8">
+                    <h3 contenteditable="true">Unified workspace canvas</h3>
+                    <p contenteditable="true">Compose full-bleed bands or multi-section rows using the 12-column sandbox grid.</p>
+                    <div class="bs-media-box" style="margin-top:14px;"><img src="${imgA}" alt="Workspace interface overview"></div>
+                  </div>
+                  <div class="bs-card bs-bento-span-4" style="display:flex;flex-direction:column;justify-content:space-between;">
+                    <div>
+                      <span class="bs-index-num">Performance</span>
+                      <div class="bs-metric-val" style="margin-top:8px;" contenteditable="true">14ms</div>
+                      <p contenteditable="true">Zero-runtime vanilla CSS and HTML exported cleanly.</p>
+                    </div>
+                    <a href="#top" class="bs-btn" contenteditable="true">View benchmarks</a>
+                  </div>
+                  <div class="bs-card bs-bento-span-5">
+                    <h3 contenteditable="true">Master theme library</h3>
+                    <p contenteditable="true">Switch across twelve curated color palettes or tune semantic tokens with the custom color picker.</p>
+                  </div>
+                  <div class="bs-card bs-bento-span-7" style="padding:0;overflow:hidden;display:flex;flex-direction:column;">
+                    <div style="aspect-ratio:21/9;overflow:hidden;"><img src="${imgB}" alt="Nordic landscape ridge" style="width:100%;height:100%;object-fit:cover;"></div>
+                    <div style="padding:18px 20px;">
+                      <h3 style="margin-bottom:4px;" contenteditable="true">Responsive by default</h3>
+                      <p style="margin:0;" contenteditable="true">Every cell reflows smoothly at tablet and mobile viewports.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `);
+          }
         },
         {
           id: "divider",
@@ -271,14 +342,62 @@
           name: "Image figure",
           desc: "Responsive aspect-locked image figure with caption",
           tags: "photo picture visual graphic",
-          create: () => secWrap("Responsive figure", "figure", `
-            <div class="bs-inner w-900">
-              <figure style="margin:0;">
-                <div class="bs-media-box" data-cursor="Inspect">${placeholderSvg("Architectural study 01")}</div>
-                <figcaption style="margin-top:10px;font-size:13.5px;color:var(--c-text-muted);" contenteditable="true">Figure 01. Modular grid geometry rendered at 16:9 ratio.</figcaption>
-              </figure>
-            </div>
-          `)
+          create: () => {
+            const img = BS.IMAGE_LIBRARY?.[0]?.url || "";
+            return secWrap("Responsive figure", "figure", `
+              <div class="bs-inner w-900">
+                <figure style="margin:0;">
+                  <div class="bs-media-box" data-cursor="Inspect"><img src="${img}" alt="Concrete Pavilion architectural study"></div>
+                  <figcaption style="margin-top:10px;font-size:13.5px;color:var(--c-text-muted);" contenteditable="true">Figure 01. Click or drop a photo directly on the image to replace, resize, or reposition.</figcaption>
+                </figure>
+              </div>
+            `);
+          }
+        },
+        {
+          id: "image-cards",
+          name: "Image cards",
+          desc: "Multi-card responsive image grid with swappable visuals",
+          tags: "gallery multiple image cards photos grid portfolio",
+          create: () => {
+            const i0 = BS.IMAGE_LIBRARY?.[0]?.url || "";
+            const i1 = BS.IMAGE_LIBRARY?.[4]?.url || "";
+            const i2 = BS.IMAGE_LIBRARY?.[5]?.url || "";
+            return secWrap("Image cards", "image-cards", `
+              <div class="bs-inner">
+                <div style="margin-bottom:24px;">
+                  <h2 contenteditable="true">Selected visual studies</h2>
+                  <p contenteditable="true">Click or drag-and-drop photos directly onto any card to replace them on the page.</p>
+                </div>
+                <div class="bs-image-cards">
+                  <article class="bs-img-card">
+                    <div class="bs-img-card-media"><img src="${i0}" alt="Concrete Pavilion"></div>
+                    <div class="bs-img-card-body">
+                      <span class="bs-index-num" contenteditable="true">01 · Architecture</span>
+                      <h3 style="margin:2px 0;" contenteditable="true">Concrete Pavilion</h3>
+                      <p style="font-size:14px;" contenteditable="true">Daylight study exploring clean planar elevations.</p>
+                    </div>
+                  </article>
+                  <article class="bs-img-card">
+                    <div class="bs-img-card-media"><img src="${i1}" alt="Stoneware Vessels"></div>
+                    <div class="bs-img-card-body">
+                      <span class="bs-index-num" contenteditable="true">02 · Objects</span>
+                      <h3 style="margin:2px 0;" contenteditable="true">Stoneware Vessels</h3>
+                      <p style="font-size:14px;" contenteditable="true">Small-batch matte ceramic forms shaped by hand.</p>
+                    </div>
+                  </article>
+                  <article class="bs-img-card">
+                    <div class="bs-img-card-media"><img src="${i2}" alt="Nordic Ridge"></div>
+                    <div class="bs-img-card-body">
+                      <span class="bs-index-num" contenteditable="true">03 · Landscape</span>
+                      <h3 style="margin:2px 0;" contenteditable="true">Nordic Ridge</h3>
+                      <p style="font-size:14px;" contenteditable="true">Atmospheric horizon tones captured at dusk.</p>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            `);
+          }
         },
         {
           id: "video",
@@ -294,7 +413,7 @@
                 </div>
                 <video controls muted playsinline style="width:100%;border-radius:10px;background:var(--c-surface-alt);aspect-ratio:16/9;">
                   <source src="" type="video/mp4">
-                  Drop an .mp4 or .webm file onto the canvas to attach media.
+                  Click or drop an .mp4 or .webm file directly onto this player to upload video.
                 </video>
               </div>
             </div>

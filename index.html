@@ -20,14 +20,21 @@
           <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.5v11" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
 
-        <button type="button" class="pill-btn" id="btn-projects" title="Projects and templates">
+        <button type="button" class="pill-btn" id="btn-home" title="Open project home screen">
           <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <rect x="2" y="2" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/>
-            <rect x="9" y="2" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/>
-            <rect x="2" y="9" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/>
-            <rect x="9" y="9" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M2.5 7.25L8 2.5l5.5 4.75V13a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V7.25z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+            <path d="M6.25 14V9.5h3.5V14" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
           </svg>
-          <span>Projects</span>
+          <span>Home</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-projects" aria-label="Projects and templates" title="Quick templates modal">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="9" y="2" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="2" y="9" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="9" y="9" width="5" height="5" rx="1.4" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
         </button>
 
         <span class="topbar-crumb-sep" aria-hidden="true">/</span>
@@ -108,10 +115,13 @@
           </button>
         </div>
 
-        <!-- Master Webpage Theme Guide Button -->
-        <button type="button" class="icon-btn" id="btn-master-theme" aria-label="Master webpage theme guide" title="Master webpage theme (palette, fonts, scale)">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12 1.75 1.75 0 0 0 1.4-2.8 1.5 1.5 0 0 1 1.2-2.4H12a2 2 0 0 0 2-2A4.8 4.8 0 0 0 8 2z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="5.5" cy="6.5" r="0.85" fill="currentColor"/><circle cx="8" cy="5" r="0.85" fill="currentColor"/><circle cx="10.5" cy="6.5" r="0.85" fill="currentColor"/></svg>
-        </button>
+        <!-- Master Webpage Theme Quick Palette Popover & Studio Button -->
+        <div class="menu-wrap">
+          <button type="button" class="icon-btn" id="btn-quick-palette" aria-haspopup="true" aria-expanded="false" aria-label="Quick color palette switcher" title="Quick color palettes &amp; master theme">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12 1.75 1.75 0 0 0 1.4-2.8 1.5 1.5 0 0 1 1.2-2.4H12a2 2 0 0 0 2-2A4.8 4.8 0 0 0 8 2z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="5.5" cy="6.5" r="0.85" fill="currentColor"/><circle cx="8" cy="5" r="0.85" fill="currentColor"/><circle cx="10.5" cy="6.5" r="0.85" fill="currentColor"/></svg>
+          </button>
+          <div class="popover-menu quick-palette-popover" id="quick-palette-menu" hidden></div>
+        </div>
 
         <!-- Dedicated Dark / Light Mode Toggle Icon (ONLY dark/light chrome toggle) -->
         <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Toggle dark and light mode" title="Toggle dark / light mode">
@@ -119,9 +129,14 @@
           <svg class="icon icon-moon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 9.75A5.25 5.25 0 0 1 6.25 3a5.25 5.25 0 1 0 6.75 6.75z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </button>
 
-        <!-- App Settings Modal Trigger -->
+        <!-- App Settings Modal Trigger (Distinct Sliders Preferences Icon) -->
         <button type="button" class="icon-btn" id="btn-app-settings" aria-label="App settings" title="App settings (theme, editor font, audit)">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.25 4.25h4.25M9.5 4.25h4.25M2.25 8h7.25M12.5 8h1.25M2.25 11.75h2.25M7.5 11.75h6.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="8" cy="4.25" r="1.5" stroke="currentColor" stroke-width="1.25"/>
+            <circle cx="11" cy="8" r="1.5" stroke="currentColor" stroke-width="1.25"/>
+            <circle cx="6" cy="11.75" r="1.5" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
         </button>
 
         <button type="button" class="icon-btn" id="btn-toggle-right" aria-label="Toggle right inspector" aria-pressed="true" title="Toggle right inspector">
@@ -216,9 +231,101 @@
                 <div id="canvas-drop-indicator" class="drop-indicator" hidden>
                   <span class="drop-indicator-pill" id="drop-indicator-label">Place here</span>
                 </div>
+                <div id="canvas-side-indicator" class="side-drop-indicator" hidden>
+                  <span class="drop-indicator-pill" id="side-indicator-label">Side by side</span>
+                </div>
                 <div id="canvas-el-tag" class="canvas-el-tag" hidden></div>
+                <div id="sec-resize-right" class="sec-resize-handle sec-resize-right" title="Drag to resize section column width (12-col grid)" hidden>
+                  <span class="sec-resize-grip"></span>
+                </div>
+                <div id="sec-resize-bottom" class="sec-resize-handle sec-resize-bottom" title="Drag to adjust section height/padding" hidden>
+                  <span class="sec-resize-grip-h"></span>
+                </div>
+                <div id="sec-resize-badge" class="sec-resize-badge mono-nums" hidden>12 / 12 cols</div>
 
-                <!-- Floating Section Contextual Toolbar (Includes Direct Drag Handle!) -->
+                <!-- Direct On-Page Media Drop Highlight Ring -->
+                <div id="media-drop-highlight" class="media-drop-highlight" hidden>
+                  <span class="media-drop-pill" id="media-drop-pill">Drop to replace photo</span>
+                </div>
+
+                <!-- Direct On-Page Media Resize Handles -->
+                <div id="media-resize-right" class="media-resize-handle media-resize-right" title="Drag to resize media width" hidden>
+                  <span class="media-resize-grip-v"></span>
+                </div>
+                <div id="media-resize-bottom" class="media-resize-handle media-resize-bottom" title="Drag to resize media height" hidden>
+                  <span class="media-resize-grip-h"></span>
+                </div>
+                <div id="media-resize-corner" class="media-resize-handle media-resize-corner" title="Drag corner to resize media" hidden></div>
+
+                <!-- Direct On-Canvas Floating Media Toolbar (Click any photo/video/placeholder to upload & adjust directly) -->
+                <div id="canvas-media-bar" class="media-action-bar" hidden>
+                  <button type="button" class="media-bar-btn is-upload" data-media-act="upload" title="Upload photo or video from your computer (or double-click media)">
+                    <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10.5V3M4.75 6L8 2.75 11.25 6M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Upload</span>
+                  </button>
+                  <button type="button" class="media-bar-btn" data-media-act="library" title="Choose from built-in Image Library">
+                    <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M2.5 11l3-3 2.5 2.5 2-2 3.5 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.75" cy="5.75" r="1" fill="currentColor"/></svg>
+                    <span>Library</span>
+                  </button>
+                  <span class="media-bar-sep" aria-hidden="true"></span>
+                  <button type="button" class="media-bar-btn" data-media-act="fit" id="btn-media-fit" title="Toggle Fill (cover) or Fit (contain)">
+                    <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.25" y="3.25" width="11.5" height="9.5" rx="1.4" stroke="currentColor" stroke-width="1.25"/><rect x="4.75" y="5.5" width="6.5" height="5" rx="0.8" stroke="currentColor" stroke-width="1.1"/></svg>
+                    <span id="media-fit-lbl">Cover</span>
+                  </button>
+                  <button type="button" class="media-bar-btn" data-media-act="pan" id="btn-media-pan" aria-pressed="false" title="Drag photo directly to reposition focal point">
+                    <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v12M2 8h12M6 4l2-2 2 2M6 12l2 2 2-2M4 6L2 8l2 2M12 6l2 2-2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Reposition</span>
+                  </button>
+                  <button type="button" class="media-bar-btn" data-media-act="adjust" id="btn-media-adjust" aria-expanded="false" title="Adjust zoom, aspect ratio, radius, brightness, contrast">
+                    <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.5h3.5M9 4.5h4.5M2.5 8h7M12.5 8h1M2.5 11.5h2M7.5 11.5h6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="7.5" cy="4.5" r="1.4" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="8" r="1.4" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="11.5" r="1.4" stroke="currentColor" stroke-width="1.2"/></svg>
+                    <span>Adjust</span>
+                  </button>
+                  <button type="button" class="icon-btn icon-btn-xs is-danger" data-media-act="remove" aria-label="Remove media" title="Remove media">
+                    <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+
+                  <!-- Inline Media Adjustments Popover (No sidebar or code needed) -->
+                  <div id="media-adjust-popover" class="media-adjust-popover" hidden>
+                    <div class="field-row">
+                      <span class="field-label">Aspect ratio</span>
+                      <div class="media-ratio-row">
+                        <button type="button" class="media-ratio-btn" data-media-ratio="auto">Auto</button>
+                        <button type="button" class="media-ratio-btn" data-media-ratio="16/9">16:9</button>
+                        <button type="button" class="media-ratio-btn" data-media-ratio="4/3">4:3</button>
+                        <button type="button" class="media-ratio-btn" data-media-ratio="1/1">1:1</button>
+                        <button type="button" class="media-ratio-btn" data-media-ratio="3/4">3:4</button>
+                      </div>
+                    </div>
+                    <div class="field-row">
+                      <label class="field-label" for="ma-zoom"><span>Zoom</span><span class="mono-nums" id="ma-zoom-val">100%</span></label>
+                      <input type="range" id="ma-zoom" class="range-input" min="100" max="200" step="1" value="100">
+                    </div>
+                    <div class="field-row">
+                      <label class="field-label" for="ma-radius"><span>Corner radius</span><span class="mono-nums" id="ma-radius-val">16px</span></label>
+                      <input type="range" id="ma-radius" class="range-input" min="0" max="48" step="1" value="16">
+                    </div>
+                    <div class="field-grid-2">
+                      <div class="field-row">
+                        <label class="field-label" for="ma-bright"><span>Brightness</span><span class="mono-nums" id="ma-bright-val">100%</span></label>
+                        <input type="range" id="ma-bright" class="range-input" min="50" max="150" step="1" value="100">
+                      </div>
+                      <div class="field-row">
+                        <label class="field-label" for="ma-contrast"><span>Contrast</span><span class="mono-nums" id="ma-contrast-val">100%</span></label>
+                        <input type="range" id="ma-contrast" class="range-input" min="50" max="150" step="1" value="100">
+                      </div>
+                    </div>
+                    <div class="field-row" style="margin-top:6px;">
+                      <label class="field-label" for="ma-alt">Description (alt text)</label>
+                      <input type="text" id="ma-alt" class="field-input" placeholder="Describe this image...">
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                      <button type="button" class="reset-link-btn" id="ma-reset-btn">Reset adjustments</button>
+                      <button type="button" class="pill-btn pill-btn-sm" id="ma-done-btn">Done</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Floating Section Contextual Toolbar (Drag Handle + Quick Col Spans + Actions) -->
                 <div id="canvas-selection-bar" class="section-action-bar" hidden>
                   <button type="button" class="sec-drag-handle" id="sec-drag-handle" draggable="true" aria-label="Drag section to reorder" title="Drag section to hover and place">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -228,6 +335,11 @@
                     </svg>
                   </button>
                   <span class="sec-badge" id="sec-action-label">Section</span>
+                  <div class="sec-span-group" role="group" aria-label="Section column span">
+                    <button type="button" class="sec-span-btn mono-nums" data-sec-span="12" title="Full row (12/12 cols)">1/1</button>
+                    <button type="button" class="sec-span-btn mono-nums" data-sec-span="6" title="Half row (6/12 cols, 2 sections in one row)">1/2</button>
+                    <button type="button" class="sec-span-btn mono-nums" data-sec-span="4" title="Third row (4/12 cols, 3 sections in one row)">1/3</button>
+                  </div>
                   <button type="button" class="icon-btn icon-btn-xs" data-sec-act="parent" id="btn-sec-parent" aria-label="Select parent section" title="Select parent section" hidden>
                     <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M8 12V4M4.5 7.5L8 4l3.5 3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
@@ -295,6 +407,17 @@
 
     <!-- Custom Global Right-Click Context Menu with "Add" Submenu -->
     <div class="popover-menu context-menu" id="canvas-context-menu" role="menu" hidden>
+      <div id="ctx-media-group" hidden>
+        <button type="button" class="menu-item menu-item-icon" role="menuitem" data-ctx="media-upload">
+          <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><path d="M8 10.5V3M4.75 6L8 2.75 11.25 6M2.75 12.75h10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="menu-item-title">Upload / replace media</span>
+        </button>
+        <button type="button" class="menu-item menu-item-icon" role="menuitem" data-ctx="media-library">
+          <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M2.5 11l3-3 2.5 2.5 2-2 3.5 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="menu-item-title">Choose from Image Library</span>
+        </button>
+        <div class="menu-sep" role="separator"></div>
+      </div>
       <div class="ctx-sub-wrap" id="ctx-add-wrap">
         <button type="button" class="menu-item menu-item-icon" role="menuitem" aria-haspopup="menu" id="ctx-add-trigger">
           <svg class="icon icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.25v9.5M3.25 8h9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
@@ -551,11 +674,32 @@
 
     <!-- Toast Notification Stack -->
     <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+    <!-- Full Project Home Screen Overlay -->
+    <section class="home-screen" id="home-screen" aria-label="Project home screen" hidden></section>
+
+    <!-- Image Library Picker Modal -->
+    <div class="modal-backdrop" id="image-library-modal" hidden role="dialog" aria-modal="true" aria-label="Image library">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">Image library</h2>
+            <p class="modal-sub">Choose from curated architectural visuals, uploaded assets, or paste any image URL.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal="image-library-modal" aria-label="Close image library">
+            <svg class="icon" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="image-library-modal-body"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Hidden reusable file inputs -->
   <input type="file" id="asset-file-input" multiple hidden>
+  <input type="file" id="direct-media-input" accept="image/*,video/*,audio/*,.svg" hidden>
   <input type="file" id="ext-file-input" accept=".html,.htm" hidden>
+  <input type="file" id="project-import-input" accept=".json,.html,.htm,.md" hidden>
 
   <!-- Core Scripts -->
   <script defer src="js/state.js"></script>
@@ -569,6 +713,7 @@
   <script defer src="js/panels.js"></script>
   <script defer src="js/audit.js"></script>
   <script defer src="js/exporter.js"></script>
+  <script defer src="js/home.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

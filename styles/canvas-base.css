@@ -107,6 +107,28 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 1.6;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: start;
+}
+
+.site-root > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+
+.site-root > [data-col-span="3"] { grid-column: span 3; }
+.site-root > [data-col-span="4"] { grid-column: span 4; }
+.site-root > [data-col-span="5"] { grid-column: span 5; }
+.site-root > [data-col-span="6"] { grid-column: span 6; }
+.site-root > [data-col-span="7"] { grid-column: span 7; }
+.site-root > [data-col-span="8"] { grid-column: span 8; }
+.site-root > [data-col-span="9"] { grid-column: span 9; }
+.site-root > [data-col-span="12"] { grid-column: span 12; }
+
+/* Side-by-side section subtle vertical hairline */
+.site-root > [data-col-span]:not([data-col-span="12"]) {
+  border-right: 1px solid var(--c-border);
 }
 
 .site-root img,
@@ -326,6 +348,58 @@
 .bs-split-40-60 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
 .bs-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .bs-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.bs-cols-adjustable {
+  display: grid;
+  grid-template-columns: var(--cols-template, repeat(2, minmax(0, 1fr)));
+  gap: 24px;
+  align-items: start;
+}
+
+/* Bento Grid Section */
+.bs-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.bs-bento-span-8 { grid-column: span 8; }
+.bs-bento-span-7 { grid-column: span 7; }
+.bs-bento-span-6 { grid-column: span 6; }
+.bs-bento-span-5 { grid-column: span 5; }
+.bs-bento-span-4 { grid-column: span 4; }
+.bs-bento-span-12 { grid-column: span 12; }
+
+/* Multiple Image Cards Grid */
+.bs-image-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.bs-img-card {
+  border-radius: var(--c-radius);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.bs-img-card-media {
+  aspect-ratio: 4 / 3;
+  background: var(--c-surface-alt);
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-border);
+}
+.bs-img-card-media img,
+.bs-img-card-media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bs-img-card-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
 .bs-card {
   padding: 24px;
@@ -572,15 +646,34 @@
 
 /* Responsive Tiers & Visibility Controls */
 .canvas-frame[data-vp-tier="tablet"] .bs-grid-3,
+.canvas-frame[data-vp-tier="tablet"] .bs-image-cards,
 .canvas-frame[data-vp-tier="tablet"] .bs-metrics-row,
 .canvas-frame[data-vp-tier="tablet"] .bs-footer-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.canvas-frame[data-vp-tier="tablet"] .site-root > [data-col-span="3"],
+.canvas-frame[data-vp-tier="tablet"] .site-root > [data-col-span="4"] {
+  grid-column: span 6;
+}
+
+.canvas-frame[data-vp-tier="tablet"] .bs-bento-span-4,
+.canvas-frame[data-vp-tier="tablet"] .bs-bento-span-5,
+.canvas-frame[data-vp-tier="tablet"] .bs-bento-span-7,
+.canvas-frame[data-vp-tier="tablet"] .bs-bento-span-8 {
+  grid-column: span 6;
+}
+
 .canvas-frame[data-vp-tier="mobile"] .bs-section { padding: 40px 18px; }
+.canvas-frame[data-vp-tier="mobile"] .site-root > [data-col-span] {
+  grid-column: span 12 !important;
+  border-right: none;
+}
 .canvas-frame[data-vp-tier="mobile"] .bs-split,
 .canvas-frame[data-vp-tier="mobile"] .bs-split-60-40,
 .canvas-frame[data-vp-tier="mobile"] .bs-split-40-60,
+.canvas-frame[data-vp-tier="mobile"] .bs-cols-adjustable,
+.canvas-frame[data-vp-tier="mobile"] .bs-image-cards,
 .canvas-frame[data-vp-tier="mobile"] .bs-grid-3,
 .canvas-frame[data-vp-tier="mobile"] .bs-grid-2,
 .canvas-frame[data-vp-tier="mobile"] .bs-metrics-row,
@@ -589,6 +682,9 @@
 .canvas-frame[data-vp-tier="mobile"] .bs-index-row {
   grid-template-columns: 1fr;
   gap: 18px;
+}
+.canvas-frame[data-vp-tier="mobile"] .bs-bento-grid > * {
+  grid-column: span 12 !important;
 }
 
 .canvas-frame[data-vp-tier="desktop"] [data-hide-desktop="true"],
